@@ -48,6 +48,7 @@ async function load(){
  s=change(s,'mode=i\n  const dest=', 'mode=i;hideFlow();reportFlow()\n  const dest=')
  s=change(s,'rate=r;if(playing)','rate=r;selectSpeed(r);if(playing)')
  s=change(s,'let keySeeking=false','mountInterpolation(menu);let keySeeking=false')
+ if(!compare)s=change(s,"group('switches',[get('.tabs'),get('.speed')])","group('switches',[get('.tabs'),get('.speed'),get('.motion-switch')])")
  frame.srcdoc=s
 }
 load().catch(e=>{console.error(e);statusLine.textContent='Не удалось открыть тест. Обновите страницу.'})

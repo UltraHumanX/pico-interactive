@@ -16,7 +16,7 @@ async function loadMaps(){
  reportFlow()
 }
 let updateButton=()=>{}
-function selectSpeed(value){
+function selectSpeed(){
  if(!parent.motionTest.compare){
    active=0
    hideFlow()
@@ -27,29 +27,21 @@ function mountInterpolation(menu){
  if(parent.motionTest.compare)return
  const style=document.createElement('style')
  style.textContent=`
- #s3 .motion-switch{position:absolute;right:calc(100% + 10px);top:0;width:48px;height:48px}
- #s3 .motion-switch[hidden],#s3 .motion-note[hidden]{display:none!important}
- #s3 .motion-switch button{width:100%;height:100%;display:grid;place-items:center;box-sizing:border-box;border-radius:50%;border:0;padding:0;cursor:pointer;background:transparent;color:#fff;box-shadow:inset 0 0 0 1px #ffffff38!important;touch-action:manipulation;transition:background-color .15s,color .15s}
- #s3 .motion-switch button[aria-pressed=true]{background:#c9ff42;color:#040301;box-shadow:none!important}
+ #s3 .motion-switch{position:absolute;left:100px;top:984px}
+ #s3 .motion-switch[hidden]{display:none!important}
+ #s3 .motion-switch button{display:flex;align-items:center;gap:15px;cursor:pointer;background:transparent;color:#aaa;border:0;padding:0;touch-action:manipulation;font:500 20px/1.3 Pico,sans-serif;white-space:nowrap;transition:color .15s}
+ #s3 .motion-switch button[aria-pressed=true]{color:white}
+ #s3 .motion-switch .motion-icon{width:48px;height:48px;display:grid;place-items:center;flex:none;border-radius:50%;box-shadow:inset 0 0 0 1px #ffffff38;color:white;transition:background-color .15s,color .15s}
+ #s3 .motion-switch button[aria-pressed=true] .motion-icon{background:#c9ff42;color:#040301;box-shadow:none}
  #s3 .motion-switch svg{width:55%;height:55%;pointer-events:none}
- #s3 .motion-switch button:focus-visible{outline:2px solid white;outline-offset:3px}
- #s3 .motion-note{position:absolute;top:calc(100% + 12px);right:0;color:#b9b8b5;font:500 19px/1.35 Pico,sans-serif;white-space:nowrap;pointer-events:none}
- #s3 .motion-note:not([hidden]){animation:flow-notice 3.2s ease both}
- @keyframes flow-notice{0%,86%{opacity:1}100%{opacity:0}}
+ #s3 .motion-switch button:focus-visible{outline:2px solid white;outline-offset:4px}
+ body main#s3 .motion-switch button[aria-pressed=false]{box-shadow:none!important}
  @media(max-width:1099px){
- body main#s3 .speed:not([hidden]){display:flex;align-items:center;gap:12px;flex-shrink:0}
- #s3 .motion-switch{position:static;order:-1;width:44px;height:44px}
- #s3 .motion-note{top:calc(100% + 10px);font-size:13px}
- }
- @media(max-width:519px),(min-width:760px) and (max-width:999px){
- body main#s3[id]>.switches{display:grid;grid-template-columns:100%;grid-template-rows:44px 44px;row-gap:20px;align-items:center}
+ body main#s3[id]>.switches{display:grid;grid-template-columns:1fr auto;grid-template-rows:44px 44px;row-gap:18px;align-items:center}
  #s3 .tabs{justify-self:start}
- #s3 .speed{width:100%;justify-content:flex-end}
- #s3 .speed:before{content:'Playback';order:-2;margin-right:auto;font:500 clamp(14px,3.8vw,16px)/1.3 Pico,sans-serif;color:#fff}
- #s3 .motion-note{top:calc(100% + 8px)}
- }
- @media(min-width:760px) and (max-width:999px){
- body main#s3[id]{padding-bottom:max(5vw,36px)}
+ #s3 .motion-switch{grid-column:1/-1;grid-row:2;justify-self:start}
+ #s3 .motion-switch button{gap:12px;font-size:clamp(14px,3.8vw,16px)}
+ #s3 .motion-switch .motion-icon{width:44px;height:44px}
  }
  `
  document.head.append(style)
@@ -57,17 +49,17 @@ function mountInterpolation(menu){
  wrap.className='motion-switch'
  toggle.type='button'
  toggle.setAttribute('aria-label','Motion interpolation')
- toggle.setAttribute('aria-describedby','flow-description')
- toggle.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" aria-hidden="true"><path d="M3 7C9 1 15 13 21 7M3 12C9 6 15 18 21 12M3 17C9 11 15 23 21 17"/></svg>'
+
+ toggle.innerHTML='<span class="motion-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" aria-hidden="true"><path d="M3 7C9 1 15 13 21 7M3 12C9 6 15 18 21 12M3 17C9 11 15 23 21 17"/></svg></span>'
  note.className='motion-note';note.id='flow-description';note.setAttribute('role','status')
- wrap.append(toggle);menu.append(wrap,note)
+ toggle.append(note);wrap.append(toggle);menu.after(wrap)
  toggle.onclick=()=>window.switchFlow(active?0:3)
  updateButton=()=>{
    wrap.hidden=mode!==0
    const unavailable=failed||mapError||decodeError
    toggle.setAttribute('aria-pressed',String(active===3&&!unavailable))
    const text=unavailable?'Interpolation unavailable':'Frame Interpolation, Not AI'
-   note.hidden=wrap.hidden||!active
+
    if(note.textContent!==text)note.textContent=text
  }
  updateButton()
