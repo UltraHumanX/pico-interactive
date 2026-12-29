@@ -664,6 +664,7 @@ grip.style.cssText+=';position:absolute;top:50%;left:0;pointer-events:auto;touch
 function update(p){
  lastSplit=clamp(p)
  const x=lastSplit*100
+ rule.style.visibility=lastSplit===0||lastSplit===1?'hidden':'visible'
  divider.style.transform='translate3d('+x+'%,0,0)'
  if(redrawStrip)redrawStrip(lastSplit)
  else{
