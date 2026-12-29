@@ -18,8 +18,8 @@ async function loadMaps(){
 let updateButton=()=>{}
 function selectSpeed(value){
  if(!parent.motionTest.compare){
-   active=value===.25?3:0
-   if(!active)hideFlow()
+   active=0
+   hideFlow()
  }
  reportFlow()
 }
@@ -64,10 +64,10 @@ function mountInterpolation(menu){
  wrap.append(toggle);menu.append(wrap,note)
  toggle.onclick=()=>window.switchFlow(active?0:3)
  updateButton=()=>{
-   wrap.hidden=mode!==0||rate===1
+   wrap.hidden=mode!==0
    const unavailable=failed||mapError||decodeError
    toggle.setAttribute('aria-pressed',String(active===3&&!unavailable))
-   const text=unavailable?'Interpolation unavailable':'Interpolation, not AI'
+   const text=unavailable?'Interpolation unavailable':'Frame Interpolation, Not AI'
    note.hidden=wrap.hidden||!active
    if(note.textContent!==text)note.textContent=text
  }
@@ -79,7 +79,7 @@ function reportFlow(){
  if(active===3&&!mapRequest)mapRequest=loadMaps()
  parent.motionTest.statusLine.textContent=
   mode!==0?'Выберите Film для сравнения':decodeError?'Не удалось открыть кадры AVIF':
-  !active?labels[0]:rate===1?'Для сравнения выберите 0.25× или 0.5×':
+  !active?labels[0]:
   failed?'WebGL2 недоступен · оригинал':active===2&&liveError?'MEMC недоступен · оригинал':
   active===3&&mapError?'Карты не загрузились · оригинал':
   active===3&&!data?'Загрузка карт движения…':!paint?'Загрузка кадров…':labels[active]
@@ -87,8 +87,16 @@ function reportFlow(){
 window.switchFlow=on=>{active=on===true?3:on;if(!on)hideFlow();reportFlow()}
 function fallback(e){console.warn(e);failed=true;paint=null;hideFlow();reportFlow()}
 canvas.addEventListener('webglcontextlost',()=>fallback('context lost'))
+let lastDraw=''
 function renderFlow(i,t){
- if(!active||!paint||mode!==0||rate===1||i>=23||(active===3&&!data)||(active===2&&liveError))return hideFlow()
+ if(!active||!paint||mode!==0||i>=23||(active===3&&!data)||(active===2&&liveError))return hideFlow()
+ // 30 fps source at 1x: one midpoint per pair, even on 120 Hz screens.
+ if(rate===1){
+   t=t<.5?0:.5
+   const key=active+':'+i+':'+t
+   if(lastDraw===key&&canvas.style.display==='block')return
+   lastDraw=key
+ }else lastDraw=''
  try{paint(i,t);if(active===2&&liveError)return hideFlow();canvas.style.display='block'}catch(e){fallback(e)}
 }
 async function prepareFlow(){
