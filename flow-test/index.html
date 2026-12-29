@@ -13,26 +13,26 @@ button{color:white;border:none;border-radius:28px;background:none;padding:12px 1
 button[aria-pressed=true]{color:#040301;background:#c9ff42}
 output{color:#bab8b5;font-size:14px}
 iframe{display:block;width:100%;height:auto;aspect-ratio:16/9;border:0;background:#040301}
-@media(max-width:680px){header{padding-top:14px}button{padding:10px 14px}output{min-height:22px}}
+@media(max-width:680px){header{padding-top:14px}nav{display:grid;grid-template-columns:1fr 1fr;width:100%;border-radius:26px}button{padding:11px 6px;font-size:14px}output{min-height:22px;font-size:13px}}
 </style>
-<header><nav aria-label="Режим воспроизведения"><button aria-pressed="false">Оригинал</button><button aria-pressed="true">Optical Flow</button></nav><output aria-live="polite">Загрузка…</output></header>
+<header><nav aria-label="Режим воспроизведения"><button aria-pressed="false">Оригинал</button><button aria-pressed="false">Frame Blend</button><button aria-pressed="true">Live MEMC</button><button aria-pressed="false">Flow Maps</button></nav><output aria-live="polite">Загрузка…</output></header>
 <iframe title="The Missed Bite"></iframe>
 <script>
 const frame=document.querySelector('iframe'),statusLine=document.querySelector('output')
 const buttons=[...document.querySelectorAll('button')]
-window.motionTest={enabled:true,statusLine}
+window.motionTest={enabled:2,statusLine}
 function choose(on){
  window.motionTest.enabled=on
  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(on))))
  frame.contentWindow.switchFlow?.(on)
 }
-buttons.forEach((b,i)=>b.onclick=()=>choose(!!i))
+buttons.forEach((b,i)=>b.onclick=()=>choose(i))
 addEventListener('message',e=>{
  if(e.source===frame.contentWindow && Number.isFinite(e.data?.picoHeight))frame.style.height=Math.ceil(e.data.picoHeight)+'px'
 })
 async function load(){
  const [slide,shader]=await Promise.all(['../slides/03.html','flow.js'].map(async url=>{
-   const r=await fetch(url);if(!r.ok)throw Error(r.status);return r.text()
+   const r=await fetch(url,{cache:'no-cache'});if(!r.ok)throw Error(r.status);return r.text()
  }))
  function change(s,key,value){
    if(!s.includes(key))throw Error('Slide layout changed')
@@ -44,6 +44,7 @@ async function load(){
  s=change(s,'function pause(){playing=false;', 'function pause(){hideFlow();playing=false;')
  s=change(s,'if(i!==index)show(i);anim=requestAnimationFrame(tick)', 'if(i!==index)show(i);renderFlow(i,Math.max(0,t-t0)/duration%1);anim=requestAnimationFrame(tick)')
  s=change(s,'mode=i\n  const dest=', 'mode=i;hideFlow();reportFlow()\n  const dest=')
+ s=change(s,'rate=r;if(playing)','rate=r;reportFlow();if(playing)')
  frame.srcdoc=s
 }
 load().catch(e=>{console.error(e);statusLine.textContent='Не удалось открыть тест. Обновите страницу.'})
