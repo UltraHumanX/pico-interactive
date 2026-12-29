@@ -701,8 +701,23 @@ if(!navigator.connection?.saveData)setTimeout(()=>{
  for(let k=0;k<4;k++)next()
 },500)
 function fullMix(){return intent===0||(intent===-1&&!solo.size&&!mute.size)}
-function beginScrub(){pause()}
-function endScrub(){}
+let scrubState=null
+function beginScrub(event){
+ const resume=running
+ pause()
+ scrubState={resume,token:generation,touch:event?.pointerType==='touch'?event:null}
+}
+function endScrub(event){
+ const state=scrubState
+ scrubState=null
+ if(!state||state.token!==generation)return
+ const down=state.touch
+ const tap=down&&event?.type==='pointerup'&&event.timeStamp-down.timeStamp<450&&Math.hypot(event.clientX-down.clientX,event.clientY-down.clientY)<7
+ if(!document.hidden&&(state.resume||tap)&&(!event||event.type==='pointerup'))start(intent)
+ else finishPreview()
+}
+
+function finishPreview(){}
 function seek(p){
  position=p<=0?0:frameTime(p)
  const i=frameAt(position)-1
