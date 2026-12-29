@@ -50,12 +50,13 @@ main{--footer-gap:clamp(12px,1.4vw,26px);padding-bottom:max(var(--footer-gap),en
 #appreciate a:hover,#appreciate a:focus-visible{color:white}
 #appreciate a:focus-visible{outline:1px solid currentColor;outline-offset:4px}
 @media(max-width:680px){
- #appreciate{height:clamp(345px,105vw,555px);font-size:min(4.7vw,26px)}
+ #appreciate{height:clamp(310px,95vw,510px);font-size:min(4.7vw,26px)}
  #appreciate .wide,#appreciate .contacts span{display:none}
- #appreciate .compact{display:block;width:108%;height:106%;top:-3%}
- #appreciate .contacts{flex-direction:column;gap:0;font-size:min(4.1vw,22px);margin-top:1em;padding-bottom:.35em;line-height:1.95}
+ #appreciate .compact{display:block;width:max(104%,calc(100% + 24px));height:102%;top:-1%}
+ #appreciate .contacts{flex-direction:column;gap:0;font-size:min(4.1vw,22px);margin-top:.62em;padding-bottom:.16em;line-height:1.52}
  #appreciate a{position:relative}
  #appreciate a:after{content:"";position:absolute;inset:-.2em -.4em}
+ #appreciate .contacts a:after{inset:0 -.4em}
 }
 </style>
 <style>
