@@ -258,8 +258,18 @@ document.addEventListener('load',e=>{
    box.classList.add('ink-ready');
    state='ready';
  }
- // The reference is velocity, sampled at 2% intervals. Integrate once
- // to get travel; interpolate velocity within each interval.
+ // CSS cubic-bezier(0.029, 0.801, 0.012, 0.946) for the SVG morph.
+ function inkEase(time){
+   if(time<=0||time>=1)return time;
+   const cubic=(t,a,b)=>3*t*(1-t)*((1-t)*a+t*b)+t*t*t;
+   let lo=0,hi=1;
+   for(let i=0;i<24;i++){
+     const t=(lo+hi)/2;
+     if(cubic(t,.029,.012)<time)lo=t;else hi=t;
+   }
+   return cubic((lo+hi)/2,.801,.946);
+ }
+ // Preserve the original relationship between the ink body and the tips.
  const speed=[
    0,.005,.022,.053,.115,.265,.468,.625,.745,.834,
    .904,.953,.984,.999,.999,.979,.895,.714,.545,.452,
@@ -346,8 +356,19 @@ document.addEventListener('load',e=>{
      paths.forEach(p=>{if(p!==main)p.style.visibility='hidden'});
      const clamp=x=>Math.min(1,Math.max(0,x));
      const ease=x=>clamp(x)**2*(3-2*clamp(x));
-     const duration=500, bloom=duration*35/(35+75), firstSplash=80/402;
-     const spreadDuration=duration-bloom;
+     const duration=500, firstSplash=80/402;
+     const slope=1.14*(1-firstSplash)*35/75;
+     // Locate the original silhouette for a given progress without applying
+     // the previous timing curve a second time.
+     function shapeAt(progress){
+       let lo=0,hi=2;
+       for(let i=0;i<21;i++){
+         const pos=(lo+hi)/2,k=Math.min(1,pos);
+         const u=pos<1 ? firstSplash-slope*(1-k**7)/7 : firstSplash+(1-firstSplash)*(pos-1);
+         if(k**3*(4-3*k)*inkTravel(u)<progress)lo=pos;else hi=pos;
+       }
+       return (lo+hi)/2;
+     }
      const lift=unitY*Math.min(16,height*.04);
      const growth=new Float64Array(rates.length);
      // Fixed line windows. Only the text inside them moves (easeOutQuart).
@@ -378,18 +399,11 @@ document.addEventListener('load',e=>{
          raf=requestAnimationFrame(draw);
          return;
        }
-       // Retime the original morph only. At 175ms its shared progress
-       // reaches 75%, while text and total duration stay on real time.
-       const clock=ms/duration;
-       const inkMs=ms+205.5*clock*(1-clock);
-       const k=clamp(inkMs/bloom);
+       const body=inkEase(ms/duration);
+       const pos=shapeAt(body),k=Math.min(1,pos);
        const seed=k**3*(4-3*k);
-       const originY=cy+lift*(1-ease(k));
-       const progress=Math.max(0,inkMs-bloom)/spreadDuration;
-       const fast=progress*1.14/(1+.14*progress);
-       const slope=1.14*(1-firstSplash)*bloom/spreadDuration;
-       const u=inkMs<bloom ? firstSplash-slope*(1-k**7)/7 : firstSplash+(1-firstSplash)*fast;
-       const body=seed*inkTravel(u);
+       const originY=cy+lift*(1-ease(ms/120));
+       const u=pos<1 ? firstSplash-slope*(1-k**7)/7 : firstSplash+(1-firstSplash)*(pos-1);
        const wet=1-(1-u)**12;
        const poolX=unitX*(1.5*(1-seed)+radius*seed*(.77+1.35*wet))*(1-body);
        const poolY=unitY*(1.5*(1-seed)+radius*seed*(.28+1.12*wet))*(1-body);
