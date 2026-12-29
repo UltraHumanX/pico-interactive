@@ -294,11 +294,19 @@ document.addEventListener('load',e=>{
    // Twelve actual cusps in both SVGs. Split each flank at its radial
    // minimum so variable growth affects tips, never the intervening valleys.
    const tips=[0,1,4,5,7,9,12,13,16,17,19,22];
-   const rates=tips.map((_,i)=>.82+i*.036);
-   for(let i=rates.length-1;i>0;i--){
-     const j=Math.floor(Math.random()*(i+1));
-     [rates[i],rates[j]]=[rates[j],rates[i]];
+   // Shuffle within speed bands so neighbours never grow in lockstep.
+   const ranks=tips.map((_,i)=>i);
+   const band=tips.length/3;
+   for(let i=0;i<ranks.length;i++){
+     const j=i+Math.floor(Math.random()*(band-i%band));
+     [ranks[i],ranks[j]]=[ranks[j],ranks[i]];
    }
+   const shift=Math.floor(Math.random()*tips.length);
+   const direction=Math.random()<.5 ? 1 : -1;
+   const rates=tips.map((_,i)=>{
+     const n=(shift+direction*i+tips.length)%tips.length;
+     return .82+.036*ranks[(n%3)*band+Math.floor(n/3)];
+   });
    function sample(u){
      const n=Math.min(24,Math.floor(u)),i=6*n,t=u-n,s=1-t;
      const coord=k=>s*s*s*nums[k]+3*s*t*(s*nums[k+2]+t*nums[k+4])+t*t*t*nums[k+6];
@@ -386,7 +394,7 @@ document.addEventListener('load',e=>{
      const growth=new Float64Array(rates.length);
      const offsets=new Float64Array(rates.length);
      const fastest=Math.max(...rates),span=fastest-Math.min(...rates);
-     const resistance=rates.map(rate=>(fastest-rate)/span);
+     const resistance=rates.map(rate=>ease((fastest-rate)/span));
      // Fixed line windows. Only the text inside them moves (easeOutQuart).
      const stacked=matchMedia('(max-width:680px)').matches;
      const textStart=fitX<.8 ? 180 : 150, stagger=58, slide=265;
@@ -428,7 +436,7 @@ document.addEventListener('load',e=>{
          growth[i]=seed*inkTravel(phase);
          // Layer simultaneous, differently paced extension over the original morph.
          const drag=resistance[i];
-         offsets[i]=-growth[i]*.65*drag*(1-ease(ms/(480+1350*drag)));
+         offsets[i]=-growth[i]*.94*drag*(1-ease(ms/(350+1650*drag)));
        }
        let d='';
        for(const curve of curves){
