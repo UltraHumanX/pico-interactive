@@ -622,7 +622,7 @@ title('Scale by Scale')
 let hero=el('div','pos interact',641,0);hero.style.cssText+=';width:1279px;height:1082px'
 const layers=M.layers.map((src,i)=>{const a=picture(src,hero,'','pos');a.style.cssText='inset:0;will-change:clip-path';return a})
 const names=['Voronoi','Cells','Mask','Relief','Pigment','Final'],notes=['Each dark spot marks the center of a Voronoi cell','Each cell gets its own ID so I can vary the color of each scale','White marks the raised centers and black marks the seams','The height map lifts each scale off the skin','I sampled each stripe at the center of the scale so the color stops at the edges','The ridges catch the light along Pico’s back']
-const say=caption(100,300,490),track=el('div','rail',117,518);track.style.width='577px';track.style.height='34px'
+const say=caption(100,300,490),track=el('div','rail',94,518);track.style.width='621px';track.style.height='34px'
 track.innerHTML='<div style="width:100%;height:2px;background:#ffffff28;border-radius:4px"></div>'
 for(let i=0;i<6;i++)el('i','pos',null,13,track).style.cssText+=';left:calc('+i*20+'% + '+(14-28*i/5)+'px);margin-left:-4px;width:8px;height:8px;background:#ccc;border-radius:50%'
 const knob=el('i','pos',null,9,track);knob.style.cssText+=';left:var(--p);margin-left:-8px;width:16px;height:16px;background:white;border-radius:50%;box-shadow:0 1px 5px #0006;pointer-events:none'
@@ -631,10 +631,10 @@ hero.style.pointerEvents='none'
 notes[0]='Each dark spot marks the center of a\nVoronoi cell'
 document.querySelector('.caption p').style.whiteSpace='pre-line'
 const buttons=names.map((name,i)=>{
- const label=el('button','pos layer-choice',131+i*109.8,552,root,name)
+ const label=el('button','pos layer-choice',i===0?100:i===5?709:108+i*118.6,552,root,name)
  label.style.cssText+=';font-size:20px;line-height:26px;pointer-events:none;transition:opacity .14s'
- label.style.transform='translateX(-50%)';label.style.fontSize='18px'
- label.style.pointerEvents='auto'
+ if(i)label.style.transform=i===5?'translateX(-100%)':'translateX(-50%)'
+ label.style.fontSize='18px';label.style.pointerEvents='auto'
  label.setAttribute('aria-label',name)
  label.onclick=e=>{if(e.detail!==0)return;if(mode==='one'&&current===i)overview();else select(i)}
  return label
@@ -900,7 +900,10 @@ body main#s6>.metrics>span:not(.v-run){color:#888;opacity:1!important}
 }
 
 @media(max-width:1099px){
- body main#s7 .layers>.labels{width:calc(100% - 52px)!important}
+ body main#s7 .layers>.rail{width:calc(100% + 9px)!important;max-width:none!important}
+ body main#s7 .layers>.labels{width:calc(100% - 19px)!important}
+ body main#s7 .layers>.labels button.layer-choice:first-child{transform:translateX(-9.5px)!important;text-align:left}
+ body main#s7 .layers>.labels button.layer-choice:last-child{transform:translateX(calc(-100% + 9.5px))!important;text-align:right}
  body main#s7 .layers>.labels button.layer-choice{transform:translateX(-50%)!important;text-align:center;font-size:clamp(10px,3.15vw,15px)!important;min-width:0;width:20%;padding:0}
 }
 @media(min-width:760px) and (max-width:1099px){
