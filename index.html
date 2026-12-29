@@ -347,15 +347,15 @@ document.addEventListener('load',e=>{
      paths.forEach(p=>{if(p!==main)p.style.visibility='hidden'});
      const clamp=x=>Math.min(1,Math.max(0,x));
      const ease=x=>clamp(x)**2*(3-2*clamp(x));
-     const impact=135, spreadDuration=402, travel=height*.5;
+     const impact=135, firstSplash=80, spreadDuration=402, travel=height*.5;
      const growth=new Float64Array(rates.length);
      function drip(ms){
        // A detached drop enters the clipped panel already in motion.
-       const fall=clamp(ms/impact),hit=ease((ms-impact+5)/35);
-       const bottom=travel*fall*(.72+.28*fall)+hit*radius*.35;
-       const sx=radius*(1-.39*fall*fall+1.45*hit);
-       const length=radius*(2.16+1.97*fall*fall-3.35*hit);
-       const ry=Math.min(length*.46,sx),tip=(.26+.46*hit)*sx;
+       const fall=clamp(ms/impact);
+       const bottom=travel*fall*(.72+.28*fall);
+       const sx=radius*(1-.39*fall*fall);
+       const length=radius*(2.16+1.97*fall*fall);
+       const ry=sx,tip=.26*sx;
        bead.setAttribute('d',`M0 ${-length} C${tip} ${-length} ${sx} ${-ry-(length-ry)*.43} ${sx} ${-ry}
          C${sx} ${-.4477*ry} ${.5523*sx} 0 0 0 S${-sx} ${-.4477*ry} ${-sx} ${-ry}
          C${-sx} ${-ry-(length-ry)*.43} ${-tip} ${-length} 0 ${-length}Z`);
@@ -363,8 +363,15 @@ document.addEventListener('load',e=>{
      }
      const start=performance.now();
      function draw(now){
-       const ms=Math.max(0,now-start),t=ms-impact+5;
-       if(t<52)drip(ms);else if(drop.isConnected)drop.remove();
+       const ms=Math.max(0,now-start);
+       // Cut straight from the falling drop to the first spiked silhouette.
+       if(ms<impact){
+         drip(ms);
+         raf=requestAnimationFrame(draw);
+         return;
+       }
+       if(drop.isConnected)drop.remove();
+       const t=firstSplash+ms-impact;
        if(t>=167)reveal.setAttribute('height',ease((t-167)/114));
        if(t>=spreadDuration)return finish();
        if(t>=0){
