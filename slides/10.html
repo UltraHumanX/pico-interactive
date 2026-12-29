@@ -801,11 +801,26 @@ function pause(){
  generation++;if(voices.length)advanceClock()
  stopSources();cancelAnimationFrame(raf);movie.pause();running=false;root.removeAttribute('aria-busy');update()
 }
+const audioCache=new Map()
+function audioFile(url,priority='auto'){
+ if(!audioCache.has(url)){
+  const data=fetch(url,{priority}).then(async response=>{
+   if(!response.ok)throw Error('Audio unavailable')
+   return response.arrayBuffer()
+  }).catch(err=>{audioCache.delete(url);throw err})
+  audioCache.set(url,data)
+ }
+ return audioCache.get(url)
+}
+if(!navigator.connection?.saveData)setTimeout(async()=>{
+ for(const url of M.sounds){
+  try{await audioFile(url,'low')}catch{}
+ }
+},400)
+
 function decode(){
  if(!loaded)loaded=Promise.all(M.sounds.map(async url=>{
-  const response=await fetch(url)
-  if(!response.ok)throw Error('Missing audio '+response.status)
-  return ctx.decodeAudioData(await response.arrayBuffer())
+  return ctx.decodeAudioData((await audioFile(url)).slice(0))
  })).then(tracks=>{
   // Color Match is aligned to frame 1. Smooth only the last 2 ms at the loop seam.
   

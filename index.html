@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="en-US">
+<html lang="en-US" style="background:#040301;color-scheme:dark">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="dark">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PICO | 3D Animated Short &amp; Interactive Breakdown</title>
 <meta name="description" content="A hungry chameleon takes a shot at lunch. Watch Andrey Grigorenko’s short film, scrub through the animation and mix the eight sound tracks.">
@@ -23,7 +24,11 @@ svg{width:45%;fill:currentColor}
 video{cursor:pointer}
 .playing .play,.muted .loud,#film:not(.playing) .pause,#film:not(.muted) .quiet{display:none}
 .playing.idle .controls:not(:focus-within):not(:hover){opacity:0;pointer-events:none}
-html,body,main,#film,video,img,iframe{background-color:#040301}body{min-height:100vh}iframe{background:#040301;color-scheme:dark}html{overscroll-behavior-y:none}</style>
+html,body{margin:0;min-height:100%;background:#040301;overscroll-behavior-y:none}
+body{min-height:100vh;min-height:100lvh;isolation:isolate}
+body::before{content:"";position:fixed;inset:0;background:#040301;pointer-events:none;z-index:-1;transform:translateZ(0)}
+iframe{color-scheme:dark;background:transparent}
+html.preparing iframe:not([data-painted]){opacity:0}</style>
 <style>
 .story{display:none}
 @media(max-width:1099px){
@@ -41,8 +46,13 @@ iframe{aspect-ratio:auto;height:680px}
 <body><script>
 addEventListener('message',e=>{
  if(e.origin!==location.origin||!e.data?.picoHeight)return
- for(const f of document.querySelectorAll('iframe'))if(e.source===f.contentWindow)f.style.height=f.clientWidth<1100?Math.ceil(e.data.picoHeight)+'px':''
+ for(const f of document.querySelectorAll('iframe'))if(e.source===f.contentWindow){f.style.height=f.clientWidth<1100?Math.ceil(e.data.picoHeight)+'px':'';f.dataset.painted=''}
 })
+</script><script>
+document.documentElement.classList.add('preparing')
+document.addEventListener('load',e=>{
+ if(e.target.tagName==='IFRAME')e.target.dataset.painted=''
+},true)
 </script>
 <main aria-label="PICO by Andrey Grigorenko">
 <img src="media/cover.jpg" fetchpriority="high" alt="PICO. A 3D animated short by UltraAndy">
@@ -133,5 +143,21 @@ for(const event of ['play','pause','volumechange'])v.addEventListener(event,upda
 new IntersectionObserver(([entry])=>{if(!entry.isIntersecting)v.pause()}).observe(film)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)v.pause()})
 </script>
-</body>
+<script>(()=>{
+ const film=document.querySelector('#film video')
+ const later=ms=>new Promise(done=>setTimeout(done,ms))
+ async function start(){
+  if(navigator.connection?.saveData)return
+  if(film.readyState<2)await Promise.race([new Promise(done=>film.addEventListener('loadeddata',done,{once:true})),later(2200)])
+  for(const item of document.querySelectorAll('iframe[loading=lazy],img[loading=lazy]')){
+   if(document.hidden)await new Promise(done=>document.addEventListener('visibilitychange',done,{once:true}))
+   if(item.matches('img')&&!item.getClientRects().length)continue
+   item.fetchPriority='low'
+   item.loading='eager'
+   await later(260)
+  }
+ }
+ start()
+})()
+</script></body>
 </html>
