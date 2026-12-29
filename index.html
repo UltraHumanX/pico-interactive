@@ -15,7 +15,10 @@ html{color-scheme:dark;background:#040301}
 body{margin:0}
 main{max-width:1920px;margin:auto}
 img,iframe,video{display:block;width:100%;height:auto;aspect-ratio:16/9;border:0}
-#film{position:relative}
+#film{position:relative;background:#040301 url(media/first.jpg) center/cover no-repeat}
+#film video:not(.decoded){opacity:0}
+#film video::-webkit-media-controls-start-playback-button{display:none!important}
+#film .retry{position:absolute;top:5%;left:9%;font:500 15px system-ui;background:#100e0acc;border-radius:24px;padding:8px 16px;color:white}
 .controls{position:absolute;bottom:9.8%;left:9.4%;display:flex;align-items:center;background:#100e0acc;border-radius:40px;transition:opacity .16s}
 button{cursor:pointer;background:none;border:0;color:#fff;display:grid;place-items:center;width:clamp(36px,3.25vw,56px);aspect-ratio:1;border-radius:50%;padding:0}
 button:hover,button:focus-visible{color:#d0ff48;background:#ffffff14}
@@ -57,7 +60,7 @@ document.addEventListener('load',e=>{
 <main aria-label="PICO by Andrey Grigorenko">
 <img src="media/cover.jpg" fetchpriority="high" alt="PICO. A 3D animated short by UltraAndy">
 <section id="film" aria-label="Watch the short film">
-<video src="media/pico.mp4#t=0.001" controls preload="auto" playsinline loop aria-label="Pico tries to catch a fly"></video>
+<video src="media/pico.mp4#t=0.001" preload="auto" playsinline loop aria-label="Pico tries to catch a fly"></video>
 <div class="controls">
 <button aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M5 4Q5 1 8 3L21 11Q23 12 21 13L8 21Q5 23 5 20Z"/><path class="pause" d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button>
 <button aria-label="Mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9h4l6-5v16l-6-5H2z"/><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path class="loud" d="M15 8q4 4 0 8M18 5q7 7 0 14"/><path class="quiet" d="M16 9l6 6m0-6-6 6"/></g></svg></button>
@@ -129,10 +132,35 @@ const film=document.querySelector('#film'),v=film.querySelector('video'),[play,s
 let timer
 function show(){film.classList.remove('idle');clearTimeout(timer);timer=setTimeout(()=>film.classList.add('idle'),1800)}
 function update(){film.classList.toggle('playing',!v.paused);film.classList.toggle('muted',v.muted);play.ariaLabel=v.paused?'Play':'Pause';sound.ariaLabel=v.muted?'Unmute':'Mute';show()}
-function toggle(){if(v.paused)v.play().catch(()=>{v.controls=true;film.querySelector('.controls').style.display='none';v.onclick=null});else v.pause()}
-v.controls=false
+let attempt=0
+function reveal(){
+ if(v.readyState>=2)v.classList.add('decoded')
+}
+function retry(){
+ v.classList.remove('decoded')
+ if(!film.querySelector('.retry')){
+  const note=document.createElement('span')
+  note.className='retry';note.role='status';note.textContent='Tap Play to retry'
+  film.append(note)
+ }
+ update()
+}
+function toggle(){
+ const id=++attempt
+ if(!v.paused){v.pause();return}
+ film.querySelector('.retry')?.remove()
+ if(v.error||v.networkState===3)v.load()
+ v.play().catch(err=>{
+  if(id!==attempt||err.name==='AbortError')return
+  retry()
+ })
+}
+v.addEventListener('error',retry)
+for(const event of ['loadeddata','canplay','playing','seeked'])v.addEventListener(event,reveal)
+if(v.error)retry()
+else reveal()
 function previewFrame(){
- if(v.paused && v.currentTime===0 && !v.played.length)v.currentTime=.001
+ if(!v.error && v.paused && v.currentTime===0 && !v.played.length)v.currentTime=.001
 }
 if(v.readyState>=1)previewFrame()
 else v.addEventListener('loadedmetadata',previewFrame,{once:true})
