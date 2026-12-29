@@ -376,7 +376,7 @@ document.addEventListener('load',e=>{
        }
        return (lo+hi)/2;
      }
-     const lift=unitY*Math.min(16,height*.04);
+
      const growth=new Float64Array(rates.length);
      const offsets=new Float64Array(rates.length);
      const fastest=Math.max(...rates),span=fastest-Math.min(...rates);
@@ -412,7 +412,7 @@ document.addEventListener('load',e=>{
        const body=inkEase(ms/duration);
        const pos=shapeAt(body),k=Math.min(1,pos);
        const seed=k**3*(4-3*k);
-       const originY=cy+lift*(1-ease(ms/120));
+
        const u=pos<1 ? firstSplash-slope*(1-k**7)/7 : firstSplash+(1-firstSplash)*(pos-1);
        const wet=1-(1-u)**12;
        const poolX=unitX*(1.5*(1-seed)+radius*seed*(.77+1.35*wet))*(1-body);
@@ -428,7 +428,7 @@ document.addEventListener('load',e=>{
        const reveal=ease((morphTime-65)/430);
        const core=fitX<.8 ? .72 : .39;
        // Keep the link inside the wet ink while the side rays unfold.
-       const margin=fitX<.8 ? .105*cx*body*(1-ease((ms-350)/450)) : 0;
+       const margin=fitX<.8 ? .34*cx*body*(1-body) : 0;
        const rx=poolX+body*cx*core*1.14,ry=poolY+body*cy*core;
        for(let i=0;i<count;i++){
          const {x,y,stretch,j,dx,dy}=points[i];
@@ -450,7 +450,7 @@ document.addEventListener('load',e=>{
        }
        const exact=ease((ms-650)/(duration-650));
        const mix=(v,h)=>v+exact*(h-v);
-       const pair=(x,y)=>(cx+x).toFixed(2)+' '+(originY+y).toFixed(2);
+       const pair=(x,y)=>(cx+x).toFixed(2)+' '+(cy+y).toFixed(2);
        let d='M'+pair(mix((xs[count-1]+4*xs[0]+xs[1])/6,points[0].x),
                       mix((ys[count-1]+4*ys[0]+ys[1])/6,points[0].y));
        for(let i=0;i<count;i++){
