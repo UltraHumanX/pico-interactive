@@ -62,11 +62,11 @@ addEventListener('message',e=>{
 </script><script>
 document.documentElement.classList.add('preparing')
 document.addEventListener('load',e=>{
- if(e.target.tagName==='IFRAME')e.target.dataset.painted=''
+ if(e.target.tagName==='IFRAME' && e.target.hasAttribute('src'))e.target.dataset.painted=''
 },true)
 </script>
 <main aria-label="PICO by Andrey Grigorenko">
-<img src="media/cover.jpg" fetchpriority="high" alt="PICO. A 3D animated short by UltraAndy">
+<picture><source media="(max-width:759px)" type="image/webp" srcset="media/cover-mobile.webp"><img src="media/cover.jpg" fetchpriority="high" alt="PICO. A 3D animated short by UltraAndy"></picture>
 <section id="film" aria-label="Watch the short film">
 <video poster="media/first.jpg" src="media/pico.mp4" preload="auto" playsinline loop aria-label="Pico tries to catch a fly"></video>
 <img class="still" fetchpriority="high" src="media/first.jpg" alt="" width="1920" height="1080">
@@ -75,12 +75,12 @@ document.addEventListener('load',e=>{
 <button aria-label="Mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9h4l6-5v16l-6-5H2z"/><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path class="loud" d="M15 8q4 4 0 8M18 5q7 7 0 14"/><path class="quiet" d="M16 9l6 6m0-6-6 6"/></g></svg></button>
 </div>
 </section>
-<iframe id="animation" title="The Missed Bite" src="slides/03.html"></iframe>
-<iframe id="wobble" title="The Art of the Wobble" src="slides/04.html" loading="lazy"></iframe>
-<iframe id="compare" title="Pico Gets Dressed" src="slides/05.html" loading="lazy"></iframe>
-<iframe id="rig" title="Building Pico" src="slides/06.html" loading="lazy"></iframe>
-<iframe id="skin" title="Scale by Scale" src="slides/07.html" loading="lazy"></iframe>
-<iframe id="eyes" title="Pico’s Hunting Gear" src="slides/08.html" loading="lazy"></iframe>
+<iframe id="animation" title="The Missed Bite" data-src="slides/03.html"></iframe>
+<iframe id="wobble" title="The Art of the Wobble" data-src="slides/04.html" loading="lazy"></iframe>
+<iframe id="compare" title="Pico Gets Dressed" data-src="slides/05.html" loading="lazy"></iframe>
+<iframe id="rig" title="Building Pico" data-src="slides/06.html" loading="lazy"></iframe>
+<iframe id="skin" title="Scale by Scale" data-src="slides/07.html" loading="lazy"></iframe>
+<iframe id="eyes" title="Pico’s Hunting Gear" data-src="slides/08.html" loading="lazy"></iframe>
 <style>
 @font-face{font-family:Pico;src:url(slides/assets/f0fd43574d804dc94b.woff2);font-weight:700;font-display:swap}
 @font-face{font-family:Pico;src:url(slides/assets/49f1f6d66d757b3334.woff2);font-weight:500;font-display:swap}
@@ -95,7 +95,7 @@ document.addEventListener('load',e=>{
 .story ul{padding:0;list-style:none;columns:2;column-gap:14px;margin:12px 0 34px}
 .story li{break-inside:avoid;padding:4px 0;font-size:13px}
 .credits-copy header{display:grid;grid-template-columns:clamp(44px,13vw,56px) 1fr;column-gap:clamp(10px,3vw,14px);align-items:center;margin-bottom:14px}
-.credits-copy header::before{content:"";aspect-ratio:1;background:url(media/credits.jpg) 5.131% 28.125% / 2181.818% auto no-repeat}
+.credits-copy header::before{content:"";aspect-ratio:1;background:var(--icons,none) 5.131% 28.125% / 2181.818% auto no-repeat}
 .credits-copy header:nth-of-type(2)::before{background-position:5.131% 62.903%}
 .credits-copy header h3{font-size:clamp(18px,5.38vw,21px)}
 .credits-copy header p{margin:3px 0 0}
@@ -117,7 +117,7 @@ document.addEventListener('load',e=>{
 </style>
 <section class="story"><h2>The Forest</h2><p>I hired invisible leaves to cast shadows on Pico</p><a class="woods" href="media/forest.jpg"><img loading="lazy" src="media/forest.jpg" alt="The forest set and its shadow-casting leaves. Open full image"></a></section>
 <img id="forest" loading="lazy" src="media/forest.jpg" alt="The Forest. I hired invisible leaves to cast shadows on Pico">
-<iframe id="sound" title="Sound Design" src="slides/10.html" loading="lazy"></iframe>
+<iframe id="sound" title="Sound Design" data-src="slides/10.html" loading="lazy"></iframe>
 <aside id="appreciate"><span>Enjoyed PICO?</span><span>[<a href="https://www.behance.net/gallery/260577643/PICO-3D-Animated-Short-Interactive-Breakdown" target="_blank" rel="noopener noreferrer"><span>Appreciate on Behance</span> ↗</a>]</span></aside>
 
 <section class="story credits-flow"><h2>The Making Of</h2><p>One artist, one AI, and a very demanding actor</p>
@@ -152,7 +152,9 @@ function reveal(){
  if(!v.paused&&!v.error&&v.readyState>=2&&v.currentTime>0)v.classList.add('decoded')
 }
 v.addEventListener('playing',()=>{
- if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(reveal)
+ if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(()=>{
+  if(!v.paused&&!v.error)v.classList.add('decoded')
+ })
 })
 v.addEventListener('timeupdate',reveal)
 function retry(){
@@ -202,19 +204,44 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)v.pause()})
 </script>
 <script>(()=>{
  const film=document.querySelector('#film video')
- const later=ms=>new Promise(done=>setTimeout(done,ms))
- async function start(){
-  if(navigator.connection?.saveData)return
-  if(film.readyState<2)await Promise.race([new Promise(done=>film.addEventListener('loadeddata',done,{once:true})),later(2200)])
-  for(const item of document.querySelectorAll('iframe[loading=lazy],img[loading=lazy]')){
-   if(document.hidden)await new Promise(done=>document.addEventListener('visibilitychange',done,{once:true}))
-   if(item.matches('img')&&!item.getClientRects().length)continue
-   item.fetchPriority='low'
-   item.loading='eager'
-   await later(260)
+ const credits=document.querySelector('.credits-copy')
+ const icons=new IntersectionObserver(entries=>{
+  if(entries.some(e=>e.isIntersecting)){
+   credits.style.setProperty('--icons','url(media/credits.jpg)')
+   icons.disconnect()
+  }
+ },{rootMargin:'800px'})
+ icons.observe(credits)
+ const decks=[...document.querySelectorAll('iframe[data-src]')]
+ function load(deck){
+  if(!deck.dataset.src)return
+  deck.loading='eager'
+  deck.src=deck.dataset.src
+  delete deck.dataset.src
+  observer.unobserve(deck)
+ }
+ const observer=new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting} of entries)
+   if(isIntersecting&&(scrollY>0||target.getBoundingClientRect().top<innerHeight*.55))load(target)
+ },{rootMargin:'250px 0px'})
+ for(const deck of decks)observer.observe(deck)
+ function near(){
+  for(const deck of decks){
+   if(!deck.dataset.src)continue
+   const box=deck.getBoundingClientRect()
+   if(box.top<innerHeight+250&&box.bottom>-250)load(deck)
   }
  }
- start()
+ addEventListener('scroll',near,{passive:true})
+ if(navigator.connection?.saveData){near();return}
+ function warm(){
+  const next=decks.find(d=>d.dataset.src)
+  if(!next)return
+  const end=film.buffered.length?film.buffered.end(film.buffered.length-1):0
+  if(!document.hidden&&(film.paused||end>=film.duration-.15||end-film.currentTime>=5))load(next)
+  setTimeout(warm,700)
+ }
+ setTimeout(warm,4000)
 })()
 </script></body>
 </html>
