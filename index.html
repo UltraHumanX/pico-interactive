@@ -338,8 +338,9 @@ document.addEventListener('load',e=>{
      paths.forEach(p=>{if(p!==main)p.style.visibility='hidden'});
      const clamp=x=>Math.min(1,Math.max(0,x));
      const ease=x=>clamp(x)**2*(3-2*clamp(x));
-     const duration=350, bloom=duration*35/(35+75), firstSplash=80/402;
+     const duration=500, bloom=duration*35/(35+75), firstSplash=80/402;
      const spreadDuration=duration-bloom;
+     const lift=unitY*Math.min(16,height*.04);
      const growth=new Float64Array(rates.length);
      const start=performance.now();
      function draw(now){
@@ -348,6 +349,7 @@ document.addEventListener('load',e=>{
        // Match the speed at the join and grow from a 3px central point.
        const k=clamp(ms/bloom);
        const seed=k**3*(4-3*k);
+       const originY=cy+lift*(1-ease(k));
        const progress=Math.max(0,ms-bloom)/spreadDuration;
        const fast=progress*1.14/(1+.14*progress);
        const slope=1.14*(1-firstSplash)*bloom/spreadDuration;
@@ -367,7 +369,7 @@ document.addEventListener('load',e=>{
          for(let j=0;j<curve.points.length;j++){
            const p=curve.points[j];
            const X=cx+poolX*p[0]+body*p[2]+tip*p[4];
-           const Y=cy+poolY*p[1]+body*p[3]+tip*p[5];
+           const Y=originY+poolY*p[1]+body*p[3]+tip*p[5];
            d+=(!d?'M':j===curve.points.length-3?'C':' ')+X.toFixed(2)+' '+Y.toFixed(2);
          }
        }
@@ -382,7 +384,7 @@ document.addEventListener('load',e=>{
    if(state!=='ready'||scrollY<=0||reduce.matches)return;
    const rect=box.getBoundingClientRect();
    const center=rect.top+rect.height/2;
-   if(center<=innerHeight-12&&center>0)spill();
+   if(center<=innerHeight-28&&center>0)spill();
  }
  const observer=new IntersectionObserver(entries=>{
    const entry=entries[entries.length-1];
