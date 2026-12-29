@@ -486,7 +486,7 @@ main[id] .channel>.toggle{font-size:12px!important}
 }
 }</style><link rel="preload" href="assets/f0fd43574d804dc94b.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/49f1f6d66d757b3334.woff2" as="font" type="font/woff2" crossorigin><style>html.boot main{opacity:0}html.boot main *{transition:none!important;animation:none!important}</style><script>document.documentElement.classList.add("boot");setTimeout(()=>document.documentElement.classList.remove("boot"),1300)</script></head>
 <body><main id="s8" aria-label="Pico’s Hunting Gear"><div aria-hidden="true" class="edge"></div></main>
-<script>const slide=8,M={"poster":"assets/1a8f75601659bcfdf4.avif","teeth":"assets/6fe83e90ea7e8357e3.avif","irisVideos":["assets/68128565d57e80d81d.mp4","assets/a39cb10554a39da11f.mp4","assets/67aa9982c15028a604.mp4"],"irisCover":"assets/20ec8f5513a149892c.avif"};</script><script>'use strict';
+<script>const slide=8,M={"poster":"assets/1a8f75601659bcfdf4.avif","skin":"assets/3896f1b6a94d8edff9.avif","teeth":"assets/6fe83e90ea7e8357e3.avif","eyes":[["assets/db5860c1720bb1cb84.avif","assets/f67e1f036d42d2eea4.avif","assets/77d094fafb8384a05b.avif","assets/6faa0987f574072f7a.avif","assets/e05de0fd8ff5332f3c.avif","assets/67ead8779a22592b76.avif","assets/27eb85b334bf8f83cb.avif","assets/091a083abb2335af53.avif","assets/f51eba6a16447930d5.avif","assets/4487e4d78b0bb261bf.avif","assets/a8182da17b3bac6432.avif","assets/c794fe73f3a3171ce6.avif","assets/687678095ead84d24c.avif","assets/63b3e9143efa8886b5.avif","assets/b38cef75dcba394c08.avif","assets/e9f3d8e51fd33f7357.avif","assets/9b1c9c9a77e7f7b324.avif","assets/1c703c56bac9841b62.avif","assets/f0902d0bc3b33a508a.avif"],["assets/c63b310cc16f7cbad9.avif","assets/62d8db02dd6cab6af8.avif","assets/716acc916b5161e148.avif","assets/1150fbf547a536f4d1.avif","assets/ee1554406d5c5e9916.avif","assets/6111d602584f7b942e.avif","assets/2e3f0f925994ff233a.avif","assets/b1715ac7c390f03261.avif","assets/c349c24d75ff1bebb8.avif","assets/4393ef8bf1a9f8dd7c.avif","assets/7bdfe424417925c011.avif","assets/a5bdae978fc7ab2182.avif","assets/874595a503b08c1ecb.avif","assets/0b4e5146b9e29db887.avif","assets/eabc03e81f7508cd2f.avif","assets/0b83a99a68b617b413.avif","assets/861e409d9a958ba7c5.avif","assets/97ed43f406ff7a00d0.avif","assets/a9e0eb85f79e9db0ee.avif"],["assets/2a1b9468c946d23f0c.avif","assets/bf9877ac1b3d6fe346.avif","assets/a5a03ea67c637e5ac0.avif","assets/a358dc6d48020f4463.avif","assets/dadcf4d5c35baee01c.avif","assets/6bb91e1a8819948c71.avif","assets/d8abe597b54d5a434e.avif","assets/5dc596e9dc04afcc07.avif","assets/3c5d0d9d4924e30078.avif","assets/c831c7cb1f62d9539b.avif","assets/5b0b311f751c62de7a.avif","assets/143f9923a05d341d2d.avif","assets/3500825555ae1e3f7f.avif","assets/113e3ef0eb139e489d.avif","assets/6c0940f2e7db67cbb0.avif","assets/ea9081bc543baf672e.avif","assets/f95e4eaa674d2eba0b.avif","assets/1cc58f60fc1b23bf08.avif","assets/26013ad1167828e448.avif"]],"irisVideos":["assets/68128565d57e80d81d.mp4","assets/a39cb10554a39da11f.mp4","assets/67aa9982c15028a604.mp4"],"irisCover":"assets/20ec8f5513a149892c.avif"};</script><script>'use strict';
 const $=s=>document.querySelector(s),root=$('main'),clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n)),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function fit(){const w=document.documentElement.clientWidth,h=document.documentElement.clientHeight;if(!w||!h)return;const scale=Math.min(w/1920,h/1080);root.style.setProperty('--s',scale);root.style.setProperty('--mx',(w-1920*scale)/2+'px');root.style.setProperty('--my',(h-1080*scale)/2+'px')}
 fit();addEventListener('resize',fit)
@@ -652,17 +652,44 @@ eyeDodge.style.cssText='inset:auto;left:90px;top:123px;width:586px;height:629px;
 const say=caption(1008,378,587),radius=[35,38,41,44,47.5,51,54.5,58,61,64,67.5,70.5,73.5,76.3,79,82,85,87.5,90],iris=[.73,.84,.95]
 let pupil=7,size=1,zoom=0,dx=0,dy=0,teeth=false,origin
 let tick=0
-const eye=el('canvas','',null,null,box)
+const appleTouch=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
+let stillMode=appleTouch,eye=el(appleTouch?'img':'canvas','',null,null,box)
+let fallbackTimer,waitingFor=''
+function showStill(){
+ const k=size,j=pupil,key=k+'-'+j
+ if(eye.dataset.frame===key&&eye.tagName==='IMG'){waitingFor='';return}
+ if(waitingFor===key)return
+ waitingFor=key
+ const next=new Image()
+ next.alt='Iris and pupil'
+ next.onload=()=>{
+  if(waitingFor!==key||size!==k||pupil!==j)return
+  waitingFor=''
+  next.hidden=teeth
+  next.dataset.frame=key
+  eye.replaceWith(next);eye=next
+  eyeDodge.style.transform=k===0?'translate(-21px,5.5px) scale(.84)':'none'
+  for(const t of [j-1,j+1])if(M.eyes[k][t]){const adjacent=new Image();adjacent.src=M.eyes[k][t]}
+ }
+ next.onerror=()=>{if(waitingFor===key)waitingFor=''}
+ next.src=M.eyes[k][j]
+}
+function useStills(){
+ stillMode=true
+ if(face.getAttribute('src')!==M.skin)face.src=M.skin
+ showStill()
+}
 box.insertBefore(eye,jaw)
 eye.width=1096;eye.height=1120
 eye.setAttribute('aria-label','Iris and pupil')
-const painter=eye.getContext('2d')
-const clips=M.irisVideos.map((src,k)=>{
+const painter=appleTouch?null:eye.getContext('2d')
+const clips=appleTouch?[]:M.irisVideos.map((src,k)=>{
  const v=document.createElement('video')
  v.muted=v.defaultMuted=v.playsInline=true;v.preload='auto'
  function paint(){
-  if(k!==size||v.seeking||v.readyState<2||Math.floor(v.currentTime*30)!==pupil)return
+  if(stillMode||k!==size||v.seeking||v.readyState<2||Math.floor(v.currentTime*30)!==pupil)return
   painter.drawImage(v,0,0,eye.width,eye.height)
+  clearTimeout(fallbackTimer)
   eye.dataset.frame=k+'-'+pupil
   eyeDodge.style.transform=k===0?'translate(-21px,5.5px) scale(.84)':'none'
  }
@@ -677,7 +704,15 @@ const clips=M.irisVideos.map((src,k)=>{
  v.src=src
  return seek
 })
-function redraw(){cancelAnimationFrame(tick);tick=requestAnimationFrame(()=>clips[size]())}
+function redraw(){
+ cancelAnimationFrame(tick)
+ clearTimeout(fallbackTimer)
+ tick=requestAnimationFrame(()=>{
+  if(stillMode||!painter){useStills();return}
+  fallbackTimer=setTimeout(useStills,650)
+  clips[size]()
+ })
+}
 function control(label,y,step,fn,dots=24){
  const lab=el('div','pos control-title',1008,y,root,label+' ');lab.style.fontSize='26px'
  const output=el('span','',null,null,lab);output.style.opacity=.4
