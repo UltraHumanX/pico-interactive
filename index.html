@@ -422,10 +422,10 @@ document.addEventListener('load',e=>{
          growth[i]=seed*inkTravel(phase);
          // Layer simultaneous, differently paced extension over the original morph.
          const drag=resistance[i];
-         offsets[i]=-growth[i]*.94*drag*(1-ease(ms/(350+1650*drag)));
+         offsets[i]=-growth[i]*.94*drag*(1-body**(1+3*drag));
        }
-       const morphTime=ms*2;
-       const reveal=ease((morphTime-65)/430);
+       // The contour starts with the pool and shares its long ease-out.
+       const reveal=body+body*body*(1-body);
        const core=fitX<.8 ? .72 : .39;
        // Keep the link inside the wet ink while the side rays unfold.
        const margin=fitX<.8 ? .34*cx*body*(1-body) : 0;
@@ -438,7 +438,7 @@ document.addEventListener('load',e=>{
        }
        // Soften the entire contour while the ink is gathering. Narrow the
        // filter continuously, keeping each peak attached to both flanks.
-       const spread=55*(1-ease(morphTime/850))**2;
+       const spread=55*(1-body)**2.4;
        for(let pass=0;pass<spread;pass++){
          const w=.25*Math.min(1,spread-pass);
          for(let i=0;i<count;i++){
@@ -448,7 +448,7 @@ document.addEventListener('load',e=>{
          }
          xs.set(tx);ys.set(ty);
        }
-       const exact=ease((ms-650)/(duration-650));
+       const exact=body**5;
        const mix=(v,h)=>v+exact*(h-v);
        const pair=(x,y)=>(cx+x).toFixed(2)+' '+(cy+y).toFixed(2);
        let d='M'+pair(mix((xs[count-1]+4*xs[0]+xs[1])/6,points[0].x),
