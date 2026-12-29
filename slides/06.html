@@ -236,6 +236,11 @@ main.direct-svg[aria-label="Building Pico"] .caption{width:505px!important;text-
 main.direct-svg .control-title{display:flex;align-items:center;gap:9px;line-height:32px;white-space:nowrap}
 body{position:fixed;inset:0;overflow:hidden}
 .subtitle,.caption p{font-size:26.4px;line-height:38.4px}</style><style>.tip{transform-origin:50% 100%;left:var(--p)}.options{animation:none!important}.options[inert]{pointer-events:none}</style><style>.rail,.card[role=slider]{touch-action:pan-y pinch-zoom!important}</style><style>
+.tabs button.v-panel{isolation:auto;z-index:auto}
+.tabs button.v-panel>.v-shape{z-index:-2}
+.tabs .pill{z-index:-1}
+.tabs button>.v-run{position:relative;z-index:1;color:white;mix-blend-mode:difference}
+
 .tabs .pill{transition:transform 155ms cubic-bezier(.25,.76,.26,1),width 155ms cubic-bezier(.25,.76,.26,1)}
 .tabs button,.speed button{transition:color 110ms ease,background-color 100ms ease,opacity 100ms ease}
 .tabs button:active,.speed button:active{transform:none}
