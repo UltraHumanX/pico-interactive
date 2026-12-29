@@ -258,16 +258,16 @@ document.addEventListener('load',e=>{
    box.classList.add('ink-ready');
    state='ready';
  }
- // CSS cubic-bezier(0.029, 0.801, 0.012, 0.946) for the SVG morph.
+ // CSS cubic-bezier(0.1, 0.8, 0, 0.94) for the SVG morph.
  function inkEase(time){
    if(time<=0||time>=1)return time;
    const cubic=(t,a,b)=>3*t*(1-t)*((1-t)*a+t*b)+t*t*t;
    let lo=0,hi=1;
    for(let i=0;i<24;i++){
      const t=(lo+hi)/2;
-     if(cubic(t,.029,.012)<time)lo=t;else hi=t;
+     if(cubic(t,.1,0)<time)lo=t;else hi=t;
    }
-   return cubic((lo+hi)/2,.801,.946);
+   return cubic((lo+hi)/2,.8,.94);
  }
  // Preserve the original relationship between the ink body and the tips.
  const speed=[
