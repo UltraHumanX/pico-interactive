@@ -164,12 +164,29 @@ function retry(){
  }
  update()
 }
+let filmAudioType=null
+function filmAudio(on){
+ try{
+  const session=navigator.audioSession
+  if(!session)return
+  if(on){filmAudioType??=session.type;session.type='playback'}
+  else if(filmAudioType!==null){
+   if(session.type==='playback')session.type=filmAudioType
+   filmAudioType=null
+  }
+ }catch{}
+}
+v.addEventListener('pause',()=>filmAudio(false))
+v.addEventListener('error',()=>filmAudio(false))
+v.addEventListener('volumechange',()=>filmAudio(!v.paused&&!v.muted))
 function toggle(){
  const id=++attempt
  if(!v.paused){v.pause();return}
  film.querySelector('.retry')?.remove()
  if(v.error||v.networkState===3)v.load()
+ filmAudio(!v.muted)
  v.play().catch(err=>{
+  if(id===attempt)filmAudio(false)
   if(id!==attempt||err.name==='AbortError')return
   retry()
  })

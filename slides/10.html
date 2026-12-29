@@ -640,7 +640,7 @@ function errorMsg(msg){let s=$('[role=status]')||el('div','pos',100,990);s.setAt
 title('Sound Design','Eight tracks for one very small disaster')
 glow(M.poster)
 const movie=el('canvas','',null,null,card()),names=['Full mix','Forest','Leaves','Foot grips','Branch','Fly','Pico','Movement','Branch creak'],db=M.levels.map(a=>a.length?a[0][1]:0),solo=new Set(),mute=new Set(),rows=[]
-let ctx,buffers,loaded,voices=[],intent=-1,running=false,position=0,generation=0,raf=0,epoch=0,scrubResume=false,seekRaf=0
+let ctx,buffers,loaded,voices=[],intent=-1,running=false,position=0,generation=0,raf=0,epoch=0,seekRaf=0
 const pictures=new Map(),downloads=new Map()
 const totalFrames=M.sequence.length
 function loadFrame(i){
@@ -674,7 +674,7 @@ function warmFrames(i,count){
  }
  for(let j=0;j<count;j++)frameImage(i+j).catch(()=>{})
 }
-let desired=-1,starting=false,press=null
+let desired=-1,starting=false
 const painter=movie.getContext('2d',{alpha:false})
 movie.width=864;movie.height=884
 movie.style.cursor='pointer'
@@ -700,13 +700,8 @@ if(!navigator.connection?.saveData)setTimeout(()=>{
  for(let k=0;k<4;k++)next()
 },500)
 function fullMix(){return intent===0||(intent===-1&&!solo.size&&!mute.size)}
-function beginScrub(e){press=e?.pointerType==='touch'?e:null;scrubResume=running;pause()}
-function endScrub(e){
- const tap=press&&e?.type==='pointerup'&&e.timeStamp-press.timeStamp<450&&Math.hypot(e.clientX-press.clientX,e.clientY-press.clientY)<7
- press=null
- if(scrubResume||tap)start(intent)
- scrubResume=false
-}
+function beginScrub(){pause()}
+function endScrub(){}
 function seek(p){
  position=p<=0?0:frameTime(p)
  const i=frameAt(position)-1
@@ -830,6 +825,7 @@ function sync(){
  raf=requestAnimationFrame(sync)
 }
 function pause(){
+ releaseMedia()
  generation++
  if(voices.length)followAudio()
  stopSources();cancelAnimationFrame(raf)
@@ -853,6 +849,40 @@ if(!navigator.connection?.saveData)setTimeout(async()=>{
  }
 },400)
 
+let mediaRoute=null,priorAudioType=null
+function engageMedia(){
+ try{
+  const session=navigator.audioSession
+  if(session){
+   priorAudioType??=session.type
+   session.type='playback'
+   if(session.type==='playback')return
+  }
+ }catch{}
+ if(!(/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))return
+ // Older iOS routes Web Audio through the ringer unless media is playing.
+ try{
+  if(!mediaRoute){
+   const bytes=new Uint8Array(8044),view=new DataView(bytes.buffer)
+   const label=(i,s)=>{for(const c of s)bytes[i++]=c.charCodeAt(0)}
+   label(0,'RIFF');label(8,'WAVEfmt ');label(36,'data')
+   for(const [i,n] of [[4,8036],[16,16],[24,8000],[28,8000],[40,8000]])view.setUint32(i,n,true)
+   for(const [i,n] of [[20,1],[22,1],[32,1],[34,8]])view.setUint16(i,n,true)
+   bytes.fill(128,44)
+   mediaRoute=new Audio(URL.createObjectURL(new Blob([bytes],{type:'audio/wav'})))
+   mediaRoute.loop=true
+  }
+  mediaRoute.play().catch(()=>{})
+ }catch{}
+}
+function releaseMedia(){
+ mediaRoute?.pause()
+ if(priorAudioType!==null){
+  try{if(navigator.audioSession.type==='playback')navigator.audioSession.type=priorAudioType}catch{}
+  priorAudioType=null
+ }
+}
+
 function decode(){
  if(!loaded)loaded=Promise.all(M.sounds.map(async url=>{
   return ctx.decodeAudioData((await audioFile(url)).slice(0))
@@ -874,6 +904,7 @@ async function start(which){
  root.querySelector('[role=status]')?.remove()
  root.setAttribute('aria-busy','true');update()
  try{
+  engageMedia()
   ctx=ctx||new (window.AudioContext||window.webkitAudioContext)({sampleRate:48000})
   const resume=ctx.resume(),i=frameAt(position)-1
   showFrame(i);warmFrames(i,10)
