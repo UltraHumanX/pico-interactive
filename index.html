@@ -31,7 +31,13 @@ html,body{margin:0;min-height:100%;background:#040301;overscroll-behavior-y:none
 body{min-height:100vh;min-height:100lvh;isolation:isolate}
 body::before{content:"";position:fixed;inset:0;background:#040301;pointer-events:none;z-index:-1;transform:translateZ(0)}
 iframe{color-scheme:dark;background:transparent}
-html.preparing iframe:not([data-painted]){opacity:0}</style>
+html.preparing iframe:not([data-painted]){opacity:0}
+#appreciate{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:.5em .7em;padding:clamp(24px,4vw,72px) 16px clamp(44px,7vw,120px);text-align:center;font:400 clamp(14px,1.65vw,24px)/1.5 "Courier New",Courier,monospace;color:#8b8986}
+#appreciate a{color:#ccff44;white-space:nowrap;text-decoration:none}
+#appreciate a span{text-decoration:underline;text-underline-offset:.13em}
+#appreciate a:hover,#appreciate a:focus-visible{color:white}
+#appreciate a:focus-visible{outline:1px solid currentColor;outline-offset:5px}
+</style>
 <style>
 .story{display:none}
 @media(max-width:1099px){
@@ -126,6 +132,7 @@ document.addEventListener('load',e=>{
 <ul><li>Rigging</li><li>Technical Animation</li><li>Keyframe Interpolation</li><li>Procedural Shader Math</li><li>Workflow Automation</li><li>Python Scripting</li><li>Sound Sourcing</li><li>Interactive Development</li></ul>
 </div><footer>Character inspired by Thiings.co<br>*Blender Cycles, 1920×1080, 30 fps, 512 samples, OptiX Denoiser<a href="media/credits.jpg">View full credits ↗</a></footer></section>
 <img id="credits" loading="lazy" src="media/credits.jpg" alt="The Making Of. Direction and production by Andrey Grigorenko, with AI technical assistance from Codex Astra 6.3. Character inspired by Thiings.co. 18 hours from concept to final render">
+<footer id="appreciate"><span>Enjoyed PICO?</span><span>[<a href="https://www.behance.net/gallery/260577643/PICO-3D-Animated-Short-Interactive-Breakdown" target="_blank" rel="noopener noreferrer"><span>Appreciate on Behance</span> ↗</a>]</span></footer>
 </main>
 <script>
 const film=document.querySelector('#film'),v=film.querySelector('video'),[play,sound]=film.querySelectorAll('button')
