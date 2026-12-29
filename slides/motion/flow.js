@@ -143,11 +143,26 @@ function mountInterpolation(menu){
    for(const node of [row,tabs,menu,toggle])observer.observe(node)
    fit()
  })
+ const spring='linear(0, 0.002 0.3%, 0.01 0.7%, 0.038 1.4%, 0.08 2.1%, 0.144 2.9%, 0.282 4.3%, 0.745 8.5%, 0.867 9.8%, 0.963 11%, 1.046 12.3%, 1.107 13.6%, 1.128 14.2%, 1.147 14.9%, 1.161 15.6%, 1.17 16.3%, 1.174 17%, 1.175 17.8%, 1.171 18.6%, 1.163 19.4%, 1.138 21.1%, 1.051 25.6%, 1.03 26.8%, 1.013 28%, 0.997 29.3%, 0.984 30.7%, 0.975 32.1%, 0.971 33.5%, 0.969 35.1%, 0.971 36.8%, 0.998 45.4%, 1.003 48%, 1.005 50.7%, 1.005 54.2%, 0.999 67.7%, 1)'
+ const rebound=CSS.supports('animation-timing-function',spring)?spring:'cubic-bezier(.15,1.5,.3,1)'
+ let pulse
+ function animateSwitch(){
+   if(!toggle.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+   const start=getComputedStyle(toggle).transform
+   pulse?.cancel()
+   pulse=toggle.animate([
+     {transform:start,easing:'ease-out'},
+     {transform:'scale(.89)',offset:.07,easing:rebound},
+     {transform:'scale(1)'}
+   ],800)
+ }
  let spinnerTimer=0
  updateButton=()=>{
    wrap.hidden=!supported()
    const unavailable=graphics===null||failed||fields.get(fieldName())?.error||decodeError
-   toggle.setAttribute('aria-pressed',String(active===3&&!unavailable))
+   const pressed=String(active===3&&!unavailable)
+   if(!wrap.hidden&&!unavailable&&toggle.hasAttribute('aria-pressed')&&toggle.getAttribute('aria-pressed')!==pressed)animateSwitch()
+   toggle.setAttribute('aria-pressed',pressed)
    const busy=active===3&&!wrap.hidden&&!unavailable&&(!paint||!fields.get(fieldName())?.bytes)
    toggle.setAttribute('aria-busy',String(busy))
    toggle.setAttribute('aria-label',busy?'Preparing frame interpolation':unavailable?'Frame interpolation unavailable':'Frame Interpolation')
