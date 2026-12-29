@@ -324,40 +324,26 @@ document.addEventListener('load',e=>{
      }
      valleys.push((lo+hi)/2);
    }
-   const curves=[];
+   // Periodic cubic B-spline. All flanks share position, tangent and
+   // curvature, including the seam between the last and first rays.
+   const count=25*6;
    const roots=valleys.map(v=>sample(v).r);
-   for(let i=0;i<tips.length;i++){
-     const a=tips[i],b=tips[i+1]??25;
-     const valley=valleys[i];
-     // Keep the original cubic geometry. Convert radial samples back into
-     // Bezier handles once, before the animation starts.
-     for(const [from,to,ray] of [[a,valley,i],[valley,b,(i+1)%tips.length]]){
-
-       const shoulder=Math.max(roots[ray],roots[(ray+roots.length-1)%roots.length]);
-       function weights(u){
-         const {x,y,r}=sample(u);
-         // Both motion layers share a smooth radial falloff with slope
-         // below one, so even the shortest tips cannot fold into the body.
-         const outer=Math.max(0,r-shoulder);
-         const stretch=outer*outer/((outer+.035)*r);
-         return [x/(cx*r),y/(cy*r),x,y,x*stretch,y*stretch];
-       }
-       // Fit endpoint tangents on each original cubic. Sample inward so
-       // the authored pointed ends stay sharp while smooth joins stay smooth.
-       function handle(at,point,step){
-         const h=step*.001;
-         const near=weights(at+h),next=weights(at+2*h);
-         return point.map((v,k)=>v+(4*near[k]-next[k]-3*v)/.002);
-       }
-       for(let start=from;start<to;){
-         const end=Math.min(to,Math.floor(start)+1,start+.25),step=(end-start)/3;
-         const A=weights(start),D=weights(end);
-         const H=handle(start,A,step),K=handle(end,D,-step);
-         curves.push({ray,points:curves.length?[H,K,D]:[A,H,K,D]});
-         start=end;
-       }
-     }
-   }
+   const points=Array.from({length:count},(_,i)=>{
+     const u=i/6, {x,y,r}=sample(u);
+     const ray=valleys.findIndex(v=>u<v);
+     const j=ray<0?0:ray;
+     const shoulder=Math.max(roots[j],roots[(j+roots.length-1)%roots.length]);
+     const outer=Math.max(0,r-shoulder);
+     const stretch=outer*outer/((outer+.035)*r);
+     const angle=(i/count-160/360)*2*Math.PI;
+     // Exact controls for the final subdivision of the supplied artwork.
+     const B=sample(u+1/18),C=sample(u+2/18),D=sample((i+1)/6);
+     const handles=(v,b,c,d)=>[(18*b-9*c-5*v+2*d)/6,(18*c-9*b+2*v-5*d)/6,d];
+     return {x,y,stretch,j,dx:Math.cos(angle),dy:Math.sin(angle),
+       hx:handles(x,B.x,C.x,D.x),hy:handles(y,B.y,C.y,D.y)};
+   });
+   const xs=new Float64Array(count),ys=new Float64Array(count);
+   const tx=new Float64Array(count),ty=new Float64Array(count);
    const height=base.clientHeight,width=base.clientWidth;
    const unitX=view.width/art.clientWidth,unitY=view.height/art.clientHeight;
    // The compact artwork extends beyond the clipped panel.
@@ -438,15 +424,39 @@ document.addEventListener('load',e=>{
          const drag=resistance[i];
          offsets[i]=-growth[i]*.94*drag*(1-ease(ms/(350+1650*drag)));
        }
-       let d='';
-       for(const curve of curves){
-         const extension=growth[curve.ray]-body+offsets[curve.ray];
-         for(let j=0;j<curve.points.length;j++){
-           const p=curve.points[j];
-           const X=cx+poolX*p[0]+body*p[2]+extension*p[4];
-           const Y=originY+poolY*p[1]+body*p[3]+extension*p[5];
-           d+=(!d?'M':j===curve.points.length-3?'C':' ')+X.toFixed(2)+' '+Y.toFixed(2);
+       const reveal=ease((ms-65)/430);
+       const core=fitX<.8 ? .72 : .39;
+       // Keep the link inside the wet ink while the side rays unfold.
+       const margin=fitX<.8 ? .105*cx*body*(1-ease((ms-350)/450)) : 0;
+       const rx=poolX+body*cx*core*1.14,ry=poolY+body*cy*core;
+       for(let i=0;i<count;i++){
+         const {x,y,stretch,j,dx,dy}=points[i];
+         const scale=body+(growth[j]-body+offsets[j])*stretch;
+         xs[i]=margin*dx+rx*dx*(1-reveal)+reveal*(poolX*dx+x*scale);
+         ys[i]=ry*dy*(1-reveal)+reveal*(poolY*dy+y*scale);
+       }
+       // Soften the entire contour while the ink is gathering. Narrow the
+       // filter continuously, keeping each peak attached to both flanks.
+       const spread=55*(1-ease(ms/850))**2;
+       for(let pass=0;pass<spread;pass++){
+         const w=.25*Math.min(1,spread-pass);
+         for(let i=0;i<count;i++){
+           const l=(i+count-1)%count,r=(i+1)%count;
+           tx[i]=xs[i]+w*(xs[l]+xs[r]-2*xs[i]);
+           ty[i]=ys[i]+w*(ys[l]+ys[r]-2*ys[i]);
          }
+         xs.set(tx);ys.set(ty);
+       }
+       const exact=ease((ms-650)/(duration-650));
+       const mix=(v,h)=>v+exact*(h-v);
+       const pair=(x,y)=>(cx+x).toFixed(2)+' '+(originY+y).toFixed(2);
+       let d='M'+pair(mix((xs[count-1]+4*xs[0]+xs[1])/6,points[0].x),
+                      mix((ys[count-1]+4*ys[0]+ys[1])/6,points[0].y));
+       for(let i=0;i<count;i++){
+         const j=(i+1)%count,k=(i+2)%count,{hx,hy}=points[i];
+         d+='C'+pair(mix((2*xs[i]+xs[j])/3,hx[0]),mix((2*ys[i]+ys[j])/3,hy[0]))+
+            ' '+pair(mix((xs[i]+2*xs[j])/3,hx[1]),mix((ys[i]+2*ys[j])/3,hy[1]))+
+            ' '+pair(mix((xs[i]+4*xs[j]+xs[k])/6,hx[2]),mix((ys[i]+4*ys[j]+ys[k])/6,hy[2]));
        }
        main.setAttribute('d',d+'Z');
        art.style.opacity='1';
