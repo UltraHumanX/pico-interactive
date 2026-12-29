@@ -56,7 +56,7 @@ function mountInterpolation(menu){
  #s3 .motion-switch{position:absolute;left:770px;top:916px;transform:translateX(-100%);z-index:21}
  #s3 .speed{z-index:22}
  #s3 .motion-switch[hidden]{display:none!important}
- body main#s3 .motion-switch button{display:flex;align-items:center;gap:10px;height:48px;cursor:pointer;background:transparent;color:#fff;border:0;border-radius:999px;padding:0 23px 0 18px;touch-action:manipulation;font:500 21.6px/1 Pico,sans-serif;white-space:nowrap;transition:background-color .15s,color .15s}
+ body main#s3 .motion-switch button{display:flex;align-items:center;gap:10px;height:48px;cursor:pointer;background:transparent;color:#fff;border:0;border-radius:999px;padding:0 23px 0 18px;touch-action:manipulation;font:500 21.6px/1 Pico,sans-serif;white-space:nowrap;transition:none;transform:none;-webkit-tap-highlight-color:transparent}
  body main#s3 .motion-switch button[aria-pressed=false]{box-shadow:inset 0 0 0 1px #ffffff26!important}
  body main#s3 .motion-switch button[aria-pressed=true]{background:#c9ff42;color:#040301;box-shadow:none!important}
  #s3 .motion-icon{width:24px;height:24px;display:block}
