@@ -7,7 +7,7 @@
 <title>PICO | Film motion test</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:white;background:#040301;font:15px/1.45 system-ui,sans-serif}
-header{margin:auto;padding:20px 5% 0;max-width:1700px;display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap}
+header[hidden]{display:none}header{margin:auto;padding:20px 5% 0;max-width:1700px;display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap}
 nav{display:flex;padding:4px;border-radius:32px;background:#1f1e1c}
 button{color:white;border:none;border-radius:28px;background:none;padding:12px 17px;font:inherit;cursor:pointer;touch-action:manipulation}
 button[aria-pressed=true]{color:#040301;background:#c9ff42}
@@ -20,7 +20,9 @@ iframe{display:block;width:100%;height:auto;aspect-ratio:16/9;border:0;backgroun
 <script>
 const frame=document.querySelector('iframe'),statusLine=document.querySelector('output')
 const buttons=[...document.querySelectorAll('button')]
-window.motionTest={enabled:2,statusLine}
+const compare=new URLSearchParams(location.search).has('compare')
+document.querySelector('header').hidden=!compare
+window.motionTest={enabled:compare?2:0,statusLine,compare}
 function choose(on){
  window.motionTest.enabled=on
  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(on))))
@@ -39,12 +41,13 @@ async function load(){
    return s.replace(key,()=>value)
  }
  let s=slide.replace(/\r\n/g,'\n').replaceAll('assets/','../slides/assets/')
- s=change(s,'rate=.5,playing=false','rate=.25,playing=false')
+ if(compare)s=change(s,'rate=.5,playing=false','rate=.25,playing=false')
  s=change(s,'let scrubbing=false;const controls=transport',shader+'\n let scrubbing=false;const controls=transport')
  s=change(s,'function pause(){playing=false;', 'function pause(){hideFlow();playing=false;')
  s=change(s,'if(i!==index)show(i);anim=requestAnimationFrame(tick)', 'if(i!==index)show(i);renderFlow(i,Math.max(0,t-t0)/duration%1);anim=requestAnimationFrame(tick)')
  s=change(s,'mode=i\n  const dest=', 'mode=i;hideFlow();reportFlow()\n  const dest=')
- s=change(s,'rate=r;if(playing)','rate=r;reportFlow();if(playing)')
+ s=change(s,'rate=r;if(playing)','rate=r;selectSpeed(r);if(playing)')
+ s=change(s,'let keySeeking=false','mountInterpolation(menu);let keySeeking=false')
  frame.srcdoc=s
 }
 load().catch(e=>{console.error(e);statusLine.textContent='Не удалось открыть тест. Обновите страницу.'})

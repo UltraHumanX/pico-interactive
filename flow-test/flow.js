@@ -15,7 +15,66 @@ async function loadMaps(){
  }catch(e){mapError=true;console.warn(e)}
  reportFlow()
 }
+let updateButton=()=>{}
+function selectSpeed(value){
+ if(!parent.motionTest.compare){
+   active=value===.25?3:0
+   if(!active)hideFlow()
+ }
+ reportFlow()
+}
+function mountInterpolation(menu){
+ if(parent.motionTest.compare)return
+ const style=document.createElement('style')
+ style.textContent=`
+ #s3 .motion-switch{position:absolute;right:calc(100% + 10px);top:0;width:48px;height:48px}
+ #s3 .motion-switch[hidden],#s3 .motion-note[hidden]{display:none!important}
+ #s3 .motion-switch button{width:100%;height:100%;display:grid;place-items:center;box-sizing:border-box;border-radius:50%;border:0;padding:0;cursor:pointer;background:transparent;color:#fff;box-shadow:inset 0 0 0 1px #ffffff38!important;touch-action:manipulation;transition:background-color .15s,color .15s}
+ #s3 .motion-switch button[aria-pressed=true]{background:#c9ff42;color:#040301;box-shadow:none!important}
+ #s3 .motion-switch svg{width:55%;height:55%;pointer-events:none}
+ #s3 .motion-switch button:focus-visible{outline:2px solid white;outline-offset:3px}
+ #s3 .motion-note{position:absolute;top:calc(100% + 12px);right:0;color:#b9b8b5;font:500 19px/1.35 Pico,sans-serif;white-space:nowrap;pointer-events:none}
+ @media(max-width:1099px){
+ body main#s3 .speed:not([hidden]){display:flex;align-items:center;gap:7px;flex-shrink:0}
+ #s3 .motion-switch{position:static;order:-1;width:44px;height:44px}
+ #s3 .motion-note{top:calc(100% + 9px);font-size:13px}
+ body main#s3[id]>.switches{margin-bottom:31px!important}
+ }
+ @media(max-width:510px){
+ body main#s3 .tabs{gap:4px}
+ body main#s3 .tabs button,body main#s3 .speed>button{padding:0 10px;font-size:13px}
+ body main#s3 .speed>button{gap:3px}
+ }
+ @media(max-width:374px){
+ body main#s3 .tabs button,body main#s3 .speed>button{padding:0 7px!important;font-size:12px!important}
+ body main#s3 .speed:not([hidden]){gap:4px}
+ }
+ @media(max-width:334px){
+ body main#s3 .switches{flex-wrap:wrap}
+ body main#s3 .speed{margin-left:auto}
+ }`
+ document.head.append(style)
+ const wrap=document.createElement('div'),toggle=document.createElement('button'),note=document.createElement('span')
+ wrap.className='motion-switch'
+ toggle.type='button'
+ toggle.setAttribute('aria-label','Motion interpolation')
+ toggle.setAttribute('aria-describedby','flow-description')
+ toggle.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" aria-hidden="true"><path d="M3 7C9 1 15 13 21 7M3 12C9 6 15 18 21 12M3 17C9 11 15 23 21 17"/></svg>'
+ note.className='motion-note';note.id='flow-description';note.setAttribute('role','status')
+ wrap.append(toggle);menu.append(wrap,note)
+ toggle.onclick=()=>window.switchFlow(active?0:3)
+ updateButton=()=>{
+   wrap.hidden=mode!==0||rate===1
+   const unavailable=failed||mapError||decodeError
+   toggle.setAttribute('aria-pressed',String(active===3&&!unavailable))
+   const text=unavailable?'Interpolation unavailable':'Interpolation, not AI'
+   note.hidden=wrap.hidden||!active
+   if(note.textContent!==text)note.textContent=text
+ }
+ updateButton()
+}
 function reportFlow(){
+ updateButton()
  const labels=['Исходные кадры','Смешивание соседних кадров','Расчёт движения на GPU','Готовые карты движения']
  if(active===3&&!mapRequest)mapRequest=loadMaps()
  parent.motionTest.statusLine.textContent=
