@@ -249,7 +249,7 @@ body{position:fixed;inset:0;overflow:hidden}
 .speed .options button{transition:none}
 </style></head>
 <body><main aria-label="The Missed Bite"><div aria-hidden="true" class="edge"></div></main>
-<script>const slide=3,M={"poster":"assets/1a8f75601659bcfdf4.avif","pose":"assets/1eed9a3c8e6bec8fe4.avif","frames":[["assets/60ae7b6e148e1ac3f1.avif","assets/4f0003b23915ad3540.avif","assets/44ffd910e8993f63f2.avif","assets/48ca55879c23288f4d.avif","assets/f5bb045294f17dc210.avif","assets/a2a3184c788bc5de3a.avif","assets/517888d484eb1705e4.avif","assets/8afa42c1b83d0f1dbc.avif","assets/45a62f71f88c1af2b1.avif","assets/d75623b4051aee6929.avif","assets/2c98d37d23f63cf9ec.avif","assets/d131252def6147629f.avif","assets/bfc43687acdffd24bc.avif","assets/62f50c37f7b1db9954.avif","assets/1a53a5ff6264c513db.avif","assets/5f791e5df13f201958.avif","assets/7fee1b763213ad6be1.avif","assets/d5f05e62b88c108208.avif","assets/f70fa2bdc97ae58e5b.avif","assets/c03bf90c35b200582d.avif","assets/9e8d034b5e9f394f0b.avif","assets/8d6371fedc6a5bd6a0.avif","assets/8e8359b4f5642075bc.avif","assets/c356d28e4eedb3ca47.avif"],["assets/dbf79e703e37b46136.avif","assets/328205afe135aec93b.avif","assets/2365aace46505d9273.avif","assets/78d52efed158a11b9a.avif","assets/bc80bd4249ce2f9f20.avif","assets/cbeda66f5f0cb6437f.avif","assets/01d37a18b786694817.avif","assets/bbb88ad6dc702ea646.avif","assets/f55f5563a449a1686f.avif","assets/7c6dc02c77604805b7.avif","assets/6beaca248e5fad4db5.avif","assets/51f29814fb6ad496ea.avif","assets/422738e515b47de596.avif","assets/f03f3d76a8897435cf.avif","assets/4acad6670ac0ad1579.avif","assets/ae1b3b8c82d350e0c2.avif","assets/0916fcb4b862bb27e9.avif","assets/39439e88c9d5ffdc12.avif","assets/a685979a703c8f635b.avif","assets/5d161708ef086fd43d.avif","assets/6e473d973565026fd4.avif","assets/bcc9d62d018dd751b8.avif","assets/41a090630aef14b447.avif","assets/f74b46f10d71516767.avif"],["assets/8f420fa5deca204790.avif","assets/8bcc2d572f4a951e74.avif","assets/632946419683eb78bb.avif","assets/b5abe17d89331083bc.avif","assets/140233c54758f1f56b.avif","assets/0ebf7548c32ea1c5bb.avif","assets/0683351cd52be4d46e.avif"]]};</script><script>'use strict';
+<script>const slide=3,M={"poster":"assets/1a8f75601659bcfdf4.avif","pose":"assets/1eed9a3c8e6bec8fe4.avif","frames":[[],[],["assets/8f420fa5deca204790.avif","assets/8bcc2d572f4a951e74.avif","assets/632946419683eb78bb.avif","assets/b5abe17d89331083bc.avif","assets/140233c54758f1f56b.avif","assets/0ebf7548c32ea1c5bb.avif","assets/0683351cd52be4d46e.avif"]],"clips":[{"src":"assets/6d76cd927d3e6b42ab.mp4","poster":"assets/b41f69bde77d368e5b.avif"},{"src":"assets/2585c157ae7a6ac615.mp4","poster":"assets/bc80bd4249ce2f9f20.avif"}]};</script><script>'use strict';
 const $=s=>document.querySelector(s),root=$('main'),clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n)),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function fit(){const w=document.documentElement.clientWidth,h=document.documentElement.clientHeight;if(!w||!h)return;const scale=Math.min(w/1920,h/1080);root.style.setProperty('--s',scale);root.style.setProperty('--mx',(w-1920*scale)/2+'px');root.style.setProperty('--my',(h-1080*scale)/2+'px')}
 fit();addEventListener('resize',fit)
@@ -362,7 +362,30 @@ function sequence(wobble){
  if(!wobble){caption(100,345)('Frame 106','The branch hits its lowest point');caption(100,494)('Frame 109','His belly bounces back');document.querySelectorAll('.caption p').forEach(p=>p.style.whiteSpace='pre-line')}
  let mode=0,index=times[0].indexOf(wobble?96:100),rate=.5,playing=false,anim=0,t0=0,base=0,resume=false
  const still=()=>wobble?mode!==0:mode===2,frames=()=>times[mode],max=()=>frames().length-1
- const cache=M.frames.map(a=>a.map(src=>{let i=new Image();i.src=src;return i}))
+ const cache=M.frames[2].map(src=>{const i=new Image();i.src=src;return i})
+ const clips=M.clips.map(({src,poster},k)=>{
+  const v=el('video','',null,null,box)
+  v.defaultMuted=v.muted=v.playsInline=v.loop=true
+  v.preload='auto';v.disablePictureInPicture=true;v.poster=poster
+  v.style.pointerEvents='none';v.hidden=true
+  v.addEventListener('loadedmetadata',()=>{if(mode===k&&v.currentTime===0&&index)v.currentTime=(index+.5)/30})
+  v.src=src
+  return v
+ })
+ function follow(){
+  if(!playing)return
+  if(mode===2){
+   const i=(base+Math.floor((performance.now()-t0)/800))%(max()+1)
+   if(i!==index)show(i)
+  }else{
+   const v=clips[mode]
+   if(!v.seeking&&v.readyState>=2){
+    const i=clamp(Math.floor(v.currentTime*30+1e-5),0,max())
+    if(index!==i){index=i;controls.draw(frames()[i],i/max())}
+   }
+  }
+  anim=requestAnimationFrame(follow)
+ }
  let scrubbing=false;const controls=transport(x,ty,wobble?1176:240,wobble?494:522,wobble?100:1008,toggle,p=>show(Math.round(p*max())),()=>{scrubbing=true;resume=playing;pause()},()=>{scrubbing=false;if(!keySeeking||resume)popupMotion(tip,false);if(resume)start(false)},1/max(),24)
  let track=controls.range,tip=el('span','tip',null,null,track),dots=track.querySelector('.dots')
  const menu=speed(wobble?1008:806,wobble?562:916,rate,r=>{rate=r;if(playing)start(false)})
@@ -376,13 +399,26 @@ function sequence(wobble){
  const changed=!!label&&tip.textContent!==label;if(label){tip.style.left=i/max()*100+'%';tip.dataset.fade=playing&&!still()?Math.min(62,Math.round(15/rate)):72;if(changed)tip.textContent=label}popupMotion(tip,!!label,changed)}
  function show(i){
   index=clamp(i,0,max());const f=frames()[index]
-  img.src=wobble&&mode===0&&f===96?M.clay:cache[mode][index].src;img.alt=labels[mode]+' · Frame '+f
+  img.hidden=mode!==2
+  if(mode===2){img.src=cache[index].src;img.alt=labels[mode]+' В· Frame '+f}
+  clips.forEach((v,k)=>{
+   v.hidden=k!==mode
+   if(k!==mode){v.pause();return}
+   v.playbackRate=rate
+   if(v.readyState)v.currentTime=(index+.5)/30
+  })
   controls.draw(f,index/max());tipAt(index)
  }
- function pause(){playing=false;cancelAnimationFrame(anim);controls.running(false)}
- function tick(t){if(!playing)return;const duration=still()?800:1000/(30*rate),i=(base+Math.floor(Math.max(0,t-t0)/duration))%(max()+1)
-  if(i!==index)show(i);anim=requestAnimationFrame(tick)}
- function start(rewind=true){pause();if(rewind&&index===max())show(0);playing=true;base=index;t0=performance.now();controls.running(true);anim=requestAnimationFrame(tick)}
+ function pause(){playing=false;cancelAnimationFrame(anim);clips.forEach(v=>v.pause());controls.running(false)}
+ function start(rewind=true){
+  pause();if(rewind&&index===max())show(0)
+  playing=true;base=index;t0=performance.now();controls.running(true)
+  if(mode!==2){
+   const v=clips[mode];v.playbackRate=rate
+   v.play().catch(e=>{if(clips[mode]===v&&v.paused&&e.name!=='AbortError')pause()})
+  }
+  anim=requestAnimationFrame(follow)
+ }
  function toggle(){playing?pause():start()}
  const saved=new Map()
  const group=i=>!wobble&&i===1?0:i
@@ -398,7 +434,7 @@ function sequence(wobble){
   menu.hidden=still();dots.innerHTML='<i></i>'.repeat(frames().length)
   track.stepValue=1/max();show(frames().indexOf(dest))
   if(wobble)say(['I rigged his belly with two springs','His toes hold on as the branch tilts','His tail keeps moving for four more frames'][i],['Frames 88 to 136','Frames 96, 100 and 106','Frames 96, 110 and 115'][i])
-  if(!reduced)img.animate([{opacity:.55,transform:'scale(1.012)'},{opacity:1,transform:'none'}],{duration:150,easing:'ease-out'})
+  if(playing)start(false);if(!reduced)(clips[mode]||img).animate([{opacity:.55,transform:'scale(1.012)'},{opacity:1,transform:'none'}],{duration:150,easing:'ease-out'})
  }
  tabs(labels,x,wobble?314:916,view)
  box.style.cursor='pointer';box.onclick=toggle
