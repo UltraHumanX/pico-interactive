@@ -461,6 +461,19 @@ main[id] .channel>.toggle{font-size:12px!important}
  #s10 .card{top:32px!important;transform:none!important;position:sticky}
  #s8 .caption{min-height:80px}
 }
+
+@media(max-width:759px){
+ body main:is(#s3,#s4,#s6,#s8)>:is(.notes,.caption){order:-7;margin:22px 0 0!important}
+ body main:is(#s4,#s6,#s8)>.caption{--line:calc(1.4 * clamp(20px,5.3vw,26px));min-height:calc(var(--line) * 3 + 32px)}
+ body main#s6>.caption{min-height:calc(var(--line) * 3)}
+ body main#s6>.caption p:empty{display:none}
+ body main#s6>.metrics{order:-6;margin-top:12px}
+ body main:is(#s3,#s4,#s6)>.switches{margin-bottom:0!important}
+ body main#s8>.switches{margin-bottom:10px!important}
+}
+@media(max-width:349px){
+ body main:is(#s4,#s8)>.caption{min-height:calc(var(--line) * 3 + 56px)}
+}
 }</style></head>
 <body><main id="s6" aria-label="Building Pico"><div aria-hidden="true" class="edge"></div></main>
 <script>const slide=6,M={"rig":"assets/a458f22c81b67aa2dc.avif","mesh":"assets/4f933e8bccd84de5b1.avif","model":"assets/ae6aca2ef75ce85835.avif","final":"assets/a144bccc0c0ad1ce7c.avif"};</script><script>'use strict';

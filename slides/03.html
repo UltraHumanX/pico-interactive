@@ -461,6 +461,19 @@ main[id] .channel>.toggle{font-size:12px!important}
  #s10 .card{top:32px!important;transform:none!important;position:sticky}
  #s8 .caption{min-height:80px}
 }
+
+@media(max-width:759px){
+ body main:is(#s3,#s4,#s6,#s8)>:is(.notes,.caption){order:-7;margin:22px 0 0!important}
+ body main:is(#s4,#s6,#s8)>.caption{--line:calc(1.4 * clamp(20px,5.3vw,26px));min-height:calc(var(--line) * 3 + 32px)}
+ body main#s6>.caption{min-height:calc(var(--line) * 3)}
+ body main#s6>.caption p:empty{display:none}
+ body main#s6>.metrics{order:-6;margin-top:12px}
+ body main:is(#s3,#s4,#s6)>.switches{margin-bottom:0!important}
+ body main#s8>.switches{margin-bottom:10px!important}
+}
+@media(max-width:349px){
+ body main:is(#s4,#s8)>.caption{min-height:calc(var(--line) * 3 + 56px)}
+}
 }</style></head>
 <body><main id="s3" aria-label="The Missed Bite"><div aria-hidden="true" class="edge"></div></main>
 <script>const slide=3,M={"poster":"assets/1a8f75601659bcfdf4.avif","pose":"assets/1eed9a3c8e6bec8fe4.avif","frames":[[],[],["assets/8f420fa5deca204790.avif","assets/8bcc2d572f4a951e74.avif","assets/632946419683eb78bb.avif","assets/b5abe17d89331083bc.avif","assets/140233c54758f1f56b.avif","assets/0ebf7548c32ea1c5bb.avif","assets/0683351cd52be4d46e.avif"]],"clips":[{"src":"assets/6d76cd927d3e6b42ab.mp4","poster":"assets/b41f69bde77d368e5b.avif"},{"src":"assets/2585c157ae7a6ac615.mp4","poster":"assets/bc80bd4249ce2f9f20.avif"}]};</script><script>'use strict';
