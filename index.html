@@ -305,7 +305,7 @@ document.addEventListener('load',e=>{
      const x=coord(i)-cx,y=coord(i+1)-cy;
      return {x,y,r:Math.hypot(x/cx,y/cy)};
    }
-   const curves=[];
+   const valleys=[];
    const tipBase=view.width<1000 ? .32 : .17;
    for(let i=0;i<tips.length;i++){
      const a=tips[i],b=tips[i+1]??25;
@@ -314,18 +314,28 @@ document.addEventListener('load',e=>{
        const step=(hi-lo)/3;
        if(sample(lo+step).r<sample(hi-step).r)hi-=step;else lo+=step;
      }
-     const valley=(lo+hi)/2,root=sample(valley).r;
+     valleys.push((lo+hi)/2);
+   }
+   const curves=[];
+   const roots=valleys.map(v=>sample(v).r);
+   for(let i=0;i<tips.length;i++){
+     const a=tips[i],b=tips[i+1]??25;
+     const valley=valleys[i],root=roots[i];
      // Keep the original cubic geometry. Convert radial samples back into
      // Bezier handles once, before the animation starts.
      for(const [from,to,ray] of [[a,valley,i],[valley,b,(i+1)%tips.length]]){
        const endRadius=sample(tips[ray]).r;
+       const shoulder=Math.max(roots[ray],roots[(ray+roots.length-1)%roots.length]);
        function weights(u){
          const {x,y,r}=sample(u);
          // Only the extension beyond the valley moves at the individual
          // speed. The squared falloff keeps both sides tangent at the root.
          const f=Math.max(0,(r-root)/(endRadius-root));
          const k=1-f*f*(1-tipBase/endRadius);
-         return [x/(cx*r),y/(cy*r),x*k,y*k,x*(1-k),y*(1-k)];
+         // The extra stretch is tangent to the body at both shoulders.
+         const outer=Math.max(0,r-shoulder);
+         const stretch=outer*outer/((outer+.035)*r);
+         return [x/(cx*r),y/(cy*r),x*k,y*k,x*(1-k),y*(1-k),x*stretch,y*stretch];
        }
        for(let start=from;start<to;){
          const end=Math.min(to,Math.floor(start)+1,start+.5),step=(end-start)/3;
@@ -371,6 +381,9 @@ document.addEventListener('load',e=>{
      }
      const lift=unitY*Math.min(16,height*.04);
      const growth=new Float64Array(rates.length);
+     const offsets=new Float64Array(rates.length);
+     const fastest=Math.max(...rates),span=fastest-Math.min(...rates);
+     const resistance=rates.map(rate=>(fastest-rate)/span);
      // Fixed line windows. Only the text inside them moves (easeOutQuart).
      const stacked=matchMedia('(max-width:680px)').matches;
      const textStart=fitX<.8 ? 180 : 150, stagger=58, slide=265;
@@ -410,14 +423,17 @@ document.addEventListener('load',e=>{
        for(let i=0;i<rates.length;i++){
          const phase=u*rates[i]/(1+u*(rates[i]-1));
          growth[i]=seed*inkTravel(phase);
+         // Layer simultaneous, differently paced extension over the original morph.
+         const drag=resistance[i];
+         offsets[i]=-growth[i]*.65*drag*(1-ease(ms/(480+1350*drag)));
        }
        let d='';
        for(const curve of curves){
-         const tip=growth[curve.ray];
+         const tip=growth[curve.ray],offset=offsets[curve.ray];
          for(let j=0;j<curve.points.length;j++){
            const p=curve.points[j];
-           const X=cx+poolX*p[0]+body*p[2]+tip*p[4];
-           const Y=originY+poolY*p[1]+body*p[3]+tip*p[5];
+           const X=cx+poolX*p[0]+body*p[2]+tip*p[4]+offset*p[6];
+           const Y=originY+poolY*p[1]+body*p[3]+tip*p[5]+offset*p[7];
            d+=(!d?'M':j===curve.points.length-3?'C':' ')+X.toFixed(2)+' '+Y.toFixed(2);
          }
        }
