@@ -254,6 +254,21 @@ document.addEventListener('load',e=>{
    box.classList.add('ink-ready');
    state='ready';
  }
+ // The reference is velocity, sampled at 2% intervals. Integrate once
+ // to get travel; interpolate velocity within each interval.
+ const speed=[
+   0,.005,.022,.053,.115,.265,.468,.625,.745,.834,
+   .904,.953,.984,.999,.999,.979,.895,.714,.545,.452,
+   .385,.334,.293,.257,.227,.202,.177,.157,.139,.123,
+   .107,.094,.082,.071,.061,.052,.045,.038,.032,.026,
+   .021,.017,.013,.010,.007,.005,.003,.002,.001,0,0
+ ];
+ const area=[0];
+ for(let i=1;i<speed.length;i++)area.push(area[i-1]+(speed[i-1]+speed[i])*.5);
+ function inkTravel(u){
+   const t=u*(speed.length-1),i=Math.min(Math.floor(t),speed.length-2),f=t-i;
+   return (area[i]+f*(speed[i]+.5*f*(speed[i+1]-speed[i])))/area[area.length-1];
+ }
  function spill(){
    window.removeEventListener('scroll',enter);
    const art=[...base.querySelectorAll('svg')].find(el=>el.clientWidth);
@@ -276,8 +291,8 @@ document.addEventListener('load',e=>{
      const dx=Math.cos(angle),dy=Math.sin(angle);
      const x=nums[index]-cx,y=nums[index+1]-cy;
      // Keep the handles at a shared knot on the same clock.
-     const delay=28+17*(1+Math.sin(knot*3+.4))+12*(1+Math.cos(knot*5));
-     points.push({x,y,px:dx-tangent*dy,py:dy+tangent*dx,delay});
+     const lead=.18*Math.sin(knot*3+.4)+.12*Math.cos(knot*5);
+     points.push({x,y,px:dx-tangent*dy,py:dy+tangent*dx,lead});
    }
    point(0,knots[0],0,knots[0]);
    for(let i=1;i<knots.length;i++){
@@ -360,15 +375,15 @@ document.addEventListener('load',e=>{
        if(t>=114)reveal.setAttribute('height',ease((t-114)/114));
        if(t>=spreadDuration)return finish();
        if(t>=0){
-         // Three poses: compressed impact, rounded pool, then drawn-out rays.
-         // The core fills quickly. The longer tips settle on a slower curve.
-         const poolX=cx*(boxWidthRatio*(.04+.61*(1-(1-clamp(t/108))**2.5)));
-         const poolY=cy*(.015+.265*(1-(1-clamp(t/118))**2));
+         // The impact makes a small puddle. Each ray follows the same
+         // velocity profile with a slight lead or lag, fading at both ends.
+         const progress=inkTravel(t/spreadDuration);
+         const poolX=cx*boxWidthRatio*(.04+.48*ease(t/58));
+         const poolY=cy*(.015+.21*ease(t/67));
          let d='';
          for(let i=0;i<points.length;i++){
-           const {x,y,px,py,delay}=points[i];
-           const u=clamp((t-delay)/(spreadDuration-delay));
-           const edge=1-(1-u)**4*(1+4*u);
+           const {x,y,px,py,lead}=points[i];
+           const edge=progress+lead*progress*(1-progress);
            const X=poolX*px+(x-poolX*px)*edge;
            const Y=poolY*py+(y-poolY*py)*edge;
            d+=(i===0?'M':i%3===1?'C':' ')+(cx+X).toFixed(3)+' '+(cy+Y).toFixed(3);
