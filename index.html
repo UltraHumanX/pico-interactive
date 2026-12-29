@@ -352,7 +352,7 @@ document.addEventListener('load',e=>{
      const growth=new Float64Array(rates.length);
      // Fixed line windows. Only the text inside them moves (easeOutQuart).
      const stacked=matchMedia('(max-width:680px)').matches;
-     const textStart=fitX<.8 ? 330 : 225, stagger=58, slide=265;
+     const textStart=fitX<.8 ? 180 : 150, stagger=58, slide=265;
      const rows=masks.map(mask=>({
        el:mask.firstElementChild,
        at:textStart+stagger*(stacked&&mask.classList.contains('telegram')?3:Number(mask.dataset.row))
