@@ -864,6 +864,11 @@ body main[id] .rail>.fill{background-color:#fff!important}
 body main[id] .rail>:is(.base,.fill)>.v-shape{display:none!important}
 body main#s6>.metrics{color:#fff}
 body main#s6>.metrics>span:not(.v-run){color:#888;opacity:1!important}
+
+@media(max-width:759px){
+ body main#s7 .layers>.caption{order:-5;margin-top:0;min-height:calc(1.4 * clamp(20px,5.3vw,26px) + 8px + 69.75px)}
+ body main#s7 .layers>.hint{margin-top:16px}
+}
 </style><script>(()=>{
  const m=document.querySelector('main'),get=s=>m.querySelector(s)
  function group(cls,nodes){
