@@ -347,7 +347,8 @@ document.addEventListener('load',e=>{
      paths.forEach(p=>{if(p!==main)p.style.visibility='hidden'});
      const clamp=x=>Math.min(1,Math.max(0,x));
      const ease=x=>clamp(x)**2*(3-2*clamp(x));
-     const impact=135, firstSplash=80, spreadDuration=402, travel=height*.5;
+     const duration=420, impact=duration*.30, spreadDuration=duration-impact;
+     const firstSplash=80/402, travel=height*.5;
      const growth=new Float64Array(rates.length);
      function drip(ms){
        // A detached drop enters the clipped panel already in motion.
@@ -371,34 +372,32 @@ document.addEventListener('load',e=>{
          return;
        }
        if(drop.isConnected)drop.remove();
-       const t=firstSplash+ms-impact;
-       if(t>=167)reveal.setAttribute('height',ease((t-167)/114));
-       if(t>=spreadDuration)return finish();
-       if(t>=0){
-         // One clock, no offsets. Warp the speed curve independently
-         // per tip while the rounded body spreads without a pause.
-         const u=t/spreadDuration;
-         const body=inkTravel(u);
-         const wet=1-(1-u)**12;
-         const poolX=radius*unitX*(.77+1.35*wet)*(1-body);
-         const poolY=radius*unitY*(.28+1.12*wet)*(1-body);
-         for(let i=0;i<rates.length;i++){
-           const phase=u*rates[i]/(1+u*(rates[i]-1));
-           growth[i]=inkTravel(phase);
-         }
-         let d='';
-         for(const curve of curves){
-           const tip=growth[curve.ray];
-           for(let j=0;j<curve.points.length;j++){
-             const p=curve.points[j];
-             const X=cx+poolX*p[0]+body*p[2]+tip*p[4];
-             const Y=cy+poolY*p[1]+body*p[3]+tip*p[5];
-             d+=(!d?'M':j===curve.points.length-3?'C':' ')+X.toFixed(2)+' '+Y.toFixed(2);
-           }
-         }
-         main.setAttribute('d',d+'Z');
-         art.style.opacity='1';
+       if(ms>=duration)return finish();
+       // Remap only the visible 70% phase, preserving the sharp first shape.
+       const progress=(ms-impact)/spreadDuration;
+       const fast=progress*1.14/(1+.14*progress);
+       const u=firstSplash+(1-firstSplash)*fast;
+       if(u>=167/402)reveal.setAttribute('height',ease((u*402-167)/114));
+       const body=inkTravel(u);
+       const wet=1-(1-u)**12;
+       const poolX=radius*unitX*(.77+1.35*wet)*(1-body);
+       const poolY=radius*unitY*(.28+1.12*wet)*(1-body);
+       for(let i=0;i<rates.length;i++){
+         const phase=u*rates[i]/(1+u*(rates[i]-1));
+         growth[i]=inkTravel(phase);
        }
+       let d='';
+       for(const curve of curves){
+         const tip=growth[curve.ray];
+         for(let j=0;j<curve.points.length;j++){
+           const p=curve.points[j];
+           const X=cx+poolX*p[0]+body*p[2]+tip*p[4];
+           const Y=cy+poolY*p[1]+body*p[3]+tip*p[5];
+           d+=(!d?'M':j===curve.points.length-3?'C':' ')+X.toFixed(2)+' '+Y.toFixed(2);
+         }
+       }
+       main.setAttribute('d',d+'Z');
+       art.style.opacity='1';
        raf=requestAnimationFrame(draw);
      }
      raf=requestAnimationFrame(draw);
