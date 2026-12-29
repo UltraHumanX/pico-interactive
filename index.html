@@ -34,11 +34,23 @@ body{min-height:100vh;min-height:100lvh;isolation:isolate}
 body::before{content:"";position:fixed;inset:0;background:#040301;pointer-events:none;z-index:-1;transform:translateZ(0)}
 iframe{color-scheme:dark;background:transparent}
 html.preparing iframe:not([data-painted]){opacity:0}
-#appreciate{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:.5em .7em;padding:clamp(24px,4vw,72px) 16px clamp(24px,4vw,72px);text-align:center;font:400 clamp(14px,1.65vw,24px)/1.5 "Courier New",Courier,monospace;color:#8b8986}
-#appreciate a{color:#ccff44;white-space:nowrap;text-decoration:none}
-#appreciate a span{text-decoration:underline;text-underline-offset:.13em}
+#appreciate{position:relative;isolation:isolate;overflow:hidden;border-radius:min(1.7vw,32px) min(1.7vw,32px) 0 0;background:#cf4;color:#bbb;text-align:center;display:grid;align-content:center;height:clamp(282px,18vw,346px);font:400 clamp(18px,1.22vw,23.5px)/1.2 "Courier New",Courier,monospace}
+#appreciate svg{position:absolute;z-index:-1;left:50%;transform:translateX(-50%);top:0;width:max(85%,1180px);height:100%;fill:#000}
+#appreciate .compact{display:none}
+#appreciate a{color:inherit;text-decoration:none;white-space:nowrap;display:inline-block}
+#appreciate .behance{justify-self:center;color:#cf4;text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
+#appreciate .out{font-family:"Segoe UI Symbol","Apple Symbols",monospace}
+#appreciate .contacts{display:flex;justify-content:center;align-items:center;gap:1ch;color:#aaa;margin-top:1.35em;font-size:clamp(14px,.8vw,15.5px)}
 #appreciate a:hover,#appreciate a:focus-visible{color:white}
-#appreciate a:focus-visible{outline:1px solid currentColor;outline-offset:5px}
+#appreciate a:focus-visible{outline:1px solid currentColor;outline-offset:4px}
+@media(max-width:680px){
+ #appreciate{height:clamp(317px,97vw,510px);border-radius:9.5vw 9.5vw 0 0;font-size:min(4.7vw,26px)}
+ #appreciate .wide,#appreciate .contacts span{display:none}
+ #appreciate .compact{display:block;width:100%}
+ #appreciate .contacts{flex-direction:column;gap:0;font-size:min(4.1vw,22px);margin-top:1.15em;line-height:1.65}
+ #appreciate a{position:relative}
+ #appreciate a:after{content:"";position:absolute;inset:-.2em -.4em}
+}
 </style>
 <style>
 .story{display:none}
@@ -195,7 +207,13 @@ document.addEventListener('load',e=>{
 <ul><li>Rigging</li><li>Technical Animation</li><li>Keyframe Interpolation</li><li>Procedural Shader Math</li><li>Workflow Automation</li><li>Python Scripting</li><li>Sound Sourcing</li><li>Interactive Development</li></ul>
 </div><footer>Character inspired by Thiings.co<br>*Blender Cycles, 1920×1080, 30 fps, 512 samples, OptiX Denoiser<a href="media/credits.jpg">View full credits ↗</a></footer></section>
 <img id="credits" loading="lazy" src="media/credits.jpg" alt="The Making Of. Direction and production by Andrey Grigorenko, with AI technical assistance from Codex Astra 6.3. Character inspired by Thiings.co. 18 hours from concept to final render">
-<aside id="appreciate"><span>Enjoyed PICO?</span><span>[<a href="https://www.behance.net/gallery/260577643/PICO-3D-Animated-Short-Interactive-Breakdown" target="_blank" rel="noopener noreferrer"><span>Appreciate on Behance</span> ↗</a>]</span></aside>
+<footer id="appreciate">
+<svg aria-hidden="true" class="wide" viewBox="0 0 2651 561" preserveAspectRatio="none"><path d="M2568.21 384.491C2594.93 386.679 2622.31 388.952 2650.38 391.309C2622.37 389.012 2594.98 386.74 2568.21 384.491Z" fill="black"/><path d="M0.378877 169.682C1023.34 255.703 1142.88 229.912 556.286 53.9657C704.724 98.1904 833.949 132.565 951.367 157.75C1065.69 182.273 1186.72 145.817 1150.38 92.1073C1145.23 84.5071 1139.44 76.6715 1133.03 68.5901C1288.69 232.156 1472.41 216.337 1933.74 17.4284C1858.28 50.5472 1796.7 79.3888 1749.37 104.238C1665.77 148.119 1746.05 183.649 1863.72 159.527C1750.42 185.884 1778.07 233.388 1904.23 228.345C1976.66 225.45 2063.86 219.885 2166.14 211.91C2103.16 216.891 2045.02 221.974 1991.48 227.239C1840.71 242.066 1823.25 306.475 1968.89 325.105C2114.85 343.777 2313.43 363.084 2568.21 384.491C1626.43 307.349 1523.1 335.924 2112.04 512.278C1953.82 465.137 1817.26 428.855 1694.35 402.555C1580.24 378.139 1459.8 414.305 1498.15 467.571C1503.92 475.586 1510.45 483.861 1517.71 492.41C1369.69 328.348 1181.55 346.173 676.933 561C771.429 520.279 846.724 485.58 902.457 456.407C987.997 411.631 906.298 375.897 787.04 401.464C791.022 400.573 794.95 399.686 798.823 398.803C910.482 373.333 882.716 326.947 758.866 331.751C688.312 334.488 603.317 339.864 503.673 347.595C552.716 343.716 598.747 339.762 641.875 335.688C796.175 321.115 813.219 255.089 664.413 236.031C504.848 215.594 285.209 194.046 0.378877 169.682Z" fill="black"/><path d="M1973.81 0.000345045C1960.22 5.95824 1946.87 11.7672 1933.74 17.4284C1946.68 11.7455 1960.04 5.9366 1973.81 0.000345045Z" fill="black"/><path d="M484.594 349.09C491.012 348.582 497.372 348.084 503.673 347.595C497.363 348.094 491.004 348.593 484.594 349.09Z" fill="black"/><path d="M538.718 48.7132C544.643 50.4784 550.498 52.2298 556.286 53.9657C550.46 52.23 544.604 50.4793 538.718 48.7132Z" fill="black"/></svg>
+<svg aria-hidden="true" class="compact" viewBox="0 0 579 561" preserveAspectRatio="none"><path d="M845.731 434.17C857.847 437.403 870.27 440.762 883 444.245C870.294 440.851 857.872 437.493 845.731 434.17Z" fill="black"/><path d="M-319 116.742C144.999 243.857 199.223 205.745 -66.849 -54.2539C0.480138 11.0978 59.0949 61.893 112.354 99.1104C164.211 135.348 219.105 81.476 202.621 2.10858C200.289 -9.12248 197.663 -20.7013 194.753 -32.6432C265.357 209.06 348.692 185.686 557.941 -108.246C523.714 -59.3057 495.786 -16.6859 474.314 20.0338C436.398 84.8783 472.81 137.382 526.183 101.736C474.793 140.685 487.334 210.881 544.56 203.429C577.413 199.151 616.964 190.928 663.358 179.143C634.791 186.503 608.416 194.015 584.131 201.796C515.748 223.705 507.826 318.883 573.885 346.414C640.092 374.006 730.164 402.536 845.731 434.17C418.551 320.175 371.685 362.401 638.817 623.003C567.053 553.342 505.111 499.727 449.36 460.863C397.603 424.783 342.97 478.226 360.366 556.938C362.984 568.782 365.946 581.011 369.237 593.643C302.101 351.206 216.762 377.546 -12.1255 695C30.7366 634.827 64.8892 583.551 90.1689 540.441C128.969 474.275 91.9113 421.47 37.8175 459.251C39.6239 457.935 41.4056 456.624 43.1623 455.318C93.8092 417.681 81.2149 349.136 25.0382 356.234C-6.96411 360.279 -45.5164 368.224 -90.7132 379.648C-68.4685 373.916 -47.5893 368.073 -28.0269 362.053C41.9611 340.517 49.692 242.951 -17.8044 214.787C-90.1804 184.588 -189.805 152.746 -319 116.742Z" fill="black"/><path d="M576.116 -134C569.954 -125.196 563.897 -116.612 557.941 -108.246C563.815 -116.644 569.873 -125.228 576.116 -134Z" fill="black"/><path d="M-99.3675 381.856C-96.4561 381.106 -93.5714 380.371 -90.7132 379.648C-93.5754 380.386 -96.46 381.122 -99.3675 381.856Z" fill="black"/><path d="M-74.8173 -62.0156C-72.1299 -59.4072 -69.4741 -56.8191 -66.849 -54.2539C-69.4915 -56.8188 -72.1477 -59.4058 -74.8173 -62.0156Z" fill="black"/></svg>
+<span>Enjoyed PICO?</span>
+<a class="behance" href="https://www.behance.net/gallery/260577643/PICO-3D-Animated-Short-Interactive-Breakdown" target="_blank" rel="noopener noreferrer">Appreciate on Behance <span class="out" aria-hidden="true">&#8599;&#65038;</span></a>
+<div class="contacts"><a href="mailto:svene690@gmail.com">svene690@gmail.com</a><span aria-hidden="true">*</span><a href="https://t.me/ultraandy" target="_blank" rel="noopener noreferrer">@ultraandy</a></div>
+</footer>
 </main>
 <script>
 const film=document.querySelector('#film'),v=film.querySelector('video'),[play,sound]=film.querySelectorAll('button')
