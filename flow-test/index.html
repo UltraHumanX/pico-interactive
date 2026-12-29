@@ -29,18 +29,7 @@ if(!compare){
  frame.after(second)
  panels.push(second)
 }
-const requests=new Map()
-function loadField(name){
- if(!requests.has(name))requests.set(name,(async()=>{
-   const r=await fetch(name+'.bin')
-   if(!r.ok)throw Error(r.status)
-   const bytes=new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
-   if(bytes.length!==(name==='wire'?48:23)*128*128*4)throw Error('Invalid motion data')
-   return bytes
- })())
- return requests.get(name)
-}
-window.motionTest={enabled:compare?2:0,statusLine,compare,loadField,engine:()=>import('./engine.js')}
+window.motionTest={enabled:compare?2:0,statusLine,compare}
 function choose(on){
  window.motionTest.enabled=on
  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(on))))
@@ -50,25 +39,6 @@ buttons.forEach((b,i)=>b.onclick=()=>choose(i))
 addEventListener('message',e=>{
  for(const frame of panels)if(e.source===frame.contentWindow && Number.isFinite(e.data?.picoHeight))frame.style.height=Math.ceil(e.data.picoHeight)+'px'
 })
-async function load(frame,n){
- const [slide,shader]=await Promise.all(['../slides/0'+n+'.html','flow.js'].map(async url=>{
-   const r=await fetch(url,{cache:'no-cache'});if(!r.ok)throw Error(r.status);return r.text()
- }))
- function change(s,key,value){
-   if(!s.includes(key))throw Error('Slide layout changed')
-   return s.replace(key,()=>value)
- }
- let s=slide.replace(/\r\n/g,'\n').replaceAll('assets/','../slides/assets/')
- if(compare)s=change(s,'rate=.5,playing=false','rate=.25,playing=false')
- s=change(s,'let scrubbing=false;const controls=transport',shader+'\n let scrubbing=false;const controls=transport')
- s=change(s,'function pause(){playing=false;', 'function pause(){hideFlow();playing=false;')
- s=change(s,'if(i!==index)show(i);anim=requestAnimationFrame(tick)', 'if(i!==index)show(i);renderFlow(i,Math.max(0,t-t0)/duration%1);anim=requestAnimationFrame(tick)')
- s=change(s,'mode=i\n  const dest=', 'mode=i;hideFlow();reportFlow()\n  const dest=')
- s=change(s,'rate=r;if(playing)','rate=r;selectSpeed(r);if(playing)')
- s=change(s,'let keySeeking=false','mountInterpolation(menu);let keySeeking=false')
- if(!compare)s=change(s,"group('switches',[get('.tabs'),get('.speed')])","group('switches',[get('.tabs'),get('.speed'),get('.motion-switch')])")
- frame.srcdoc=s
-}
-panels.forEach((f,i)=>load(f,i+3).catch(e=>{console.error(e);statusLine.textContent='Не удалось открыть тест. Обновите страницу.';document.querySelector('header').hidden=false}))
+panels.forEach((f,i)=>{f.src='../slides/0'+(i+3)+'.html'})
 </script>
 </html>

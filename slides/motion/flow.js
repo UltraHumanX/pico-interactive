@@ -1,8 +1,33 @@
-// Inserted inside sequence() on the standalone motion test page only.
+// Shared controls for the two frame sequences. The renderer is loaded on demand.
+window.createPicoFlow=function({box,cache,wobble,still,maximum,menu,initialRate}){
+let rate=initialRate,mode=0
+let host=window
+try{if(parent.location.origin===location.origin)host=parent}catch{}
+const test=host.motionTest?.compare?host.motionTest:null
+const requests=host.picoMotionFields??=new Map()
+function loadField(name){
+ if(!requests.has(name))requests.set(name,(async()=>{
+   const r=await fetch('motion/'+name+'.bin')
+   if(!r.ok)throw Error(r.status)
+   const bytes=new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
+   if(bytes.length!==(name==='wire'?48:23)*128*128*4)throw Error('Invalid motion data')
+   return bytes
+ })())
+ return requests.get(name)
+}
+
+let graphics
 const canvas=document.createElement('canvas')
+canvas.width=canvas.height=1
+function canRender(){
+ if(graphics!==undefined)return !!graphics
+ try{graphics=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false})}
+ catch{graphics=null}
+ return !!graphics
+}
 canvas.style.cssText='display:none;pointer-events:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover'
 box.append(canvas)
-let active=parent.motionTest.enabled===true?3:parent.motionTest.enabled,paint=null,failed=false,decodeError=false
+let active=test?.enabled||0,paint=null,failed=false,decodeError=false
 function hideFlow(){if(canvas.style.display!=='none')canvas.style.display='none'}
 const fields=new Map()
 const fieldName=()=>wobble||mode===1?'wire':'flow'
@@ -13,18 +38,18 @@ function ensureField(){
  if(fields.has(name))return
  const entry={bytes:null,error:false}
  fields.set(name,entry)
- parent.motionTest.loadField(name).then(bytes=>{entry.bytes=bytes},e=>{entry.error=true;console.warn(e)}).then(reportFlow)
+ loadField(name).then(bytes=>{entry.bytes=bytes},e=>{entry.error=true;console.warn(e)}).then(reportFlow)
 }
 let updateButton=()=>{}
 function selectSpeed(){
- if(!parent.motionTest.compare){
+ if(!test){
    active=rate===.25?3:0
    hideFlow()
  }
  reportFlow()
 }
 function mountInterpolation(menu){
- if(parent.motionTest.compare)return
+ if(test)return
  const style=document.createElement('style')
  style.textContent=`
  #s3 .motion-switch{position:absolute;left:770px;top:916px;transform:translateX(-100%);z-index:21}
@@ -52,6 +77,12 @@ function mountInterpolation(menu){
  }
  @keyframes flow-spin{to{transform:rotate(1turn)}}
  @media(prefers-reduced-motion:reduce){#s3 .motion-switch .preparing .motion-icon::after{animation:none}}
+ #s3 .motion-switch button:disabled{opacity:.42;pointer-events:none}
+ #s3 .motion-switch[tabindex]{cursor:help;touch-action:manipulation}
+ #s3 .motion-switch:focus-visible{outline:2px solid white;outline-offset:3px;border-radius:99px}
+ #s3 .motion-help{display:none;position:absolute;bottom:calc(100% + 10px);left:0;box-sizing:border-box;width:min(255px,72vw);padding:11px 14px;background:#282725;border:1px solid #ffffff20;border-radius:14px;color:#fff;white-space:normal;text-align:left;font:500 14px/1.4 Pico,sans-serif;pointer-events:none;z-index:25}
+ #s3 .motion-switch.help-open .motion-help{display:block}
+ @media(min-width:1100px){#s3 .motion-help{width:326px;font-size:19px;padding:14px 18px}}
  #s3 .motion-switch button:focus-visible{outline:2px solid white;outline-offset:4px}
  @media(max-width:1099px){
  body main#s3[id]>.switches{display:grid;grid-template-columns:1fr auto;grid-template-rows:44px 44px;row-gap:18px;align-items:center}
@@ -74,7 +105,24 @@ function mountInterpolation(menu){
  toggle.innerHTML='<span class="motion-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" aria-hidden="true"><path d="M3 7C9 1 15 13 21 7M3 12C9 6 15 18 21 12M3 17C9 11 15 23 21 17"/></svg></span>'
  note.className='motion-note';note.textContent='Frame Interpolation'
  toggle.append(note);wrap.append(toggle);menu.after(wrap)
- toggle.onclick=()=>window.switchFlow(active?0:3)
+ const help=document.createElement('span')
+ help.className='motion-help';help.id='flow-help';help.setAttribute('role','tooltip')
+ wrap.append(help)
+ let dismiss
+ function closeHelp(){clearTimeout(dismiss);wrap.classList.remove('help-open')}
+ function explain(e){
+   if(!toggle.disabled)return
+   clearTimeout(dismiss);wrap.classList.add('help-open')
+   if(e.type==='click')dismiss=setTimeout(closeHelp,4200)
+ }
+ wrap.addEventListener('pointerenter',explain)
+ wrap.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')closeHelp()})
+ wrap.addEventListener('focus',explain)
+ wrap.addEventListener('blur',closeHelp)
+ wrap.addEventListener('click',explain)
+ wrap.addEventListener('keydown',e=>{if(e.key==='Escape')closeHelp()})
+ document.addEventListener('pointerdown',e=>{if(!wrap.contains(e.target))closeHelp()})
+ toggle.onclick=()=>switchFlow(active?0:3)
  requestAnimationFrame(()=>{
    const row=wrap.closest('.switches')
    if(!row)return
@@ -97,7 +145,7 @@ function mountInterpolation(menu){
  let spinnerTimer=0
  updateButton=()=>{
    wrap.hidden=!supported()
-   const unavailable=failed||fields.get(fieldName())?.error||decodeError
+   const unavailable=graphics===null||failed||fields.get(fieldName())?.error||decodeError
    toggle.setAttribute('aria-pressed',String(active===3&&!unavailable))
    const busy=active===3&&!wrap.hidden&&!unavailable&&(!paint||!fields.get(fieldName())?.bytes)
    toggle.setAttribute('aria-busy',String(busy))
@@ -109,29 +157,41 @@ function mountInterpolation(menu){
      toggle.classList.remove('preparing')
    }
    toggle.disabled=unavailable
+   if(unavailable){
+     wrap.tabIndex=0
+     wrap.setAttribute('role','button');wrap.setAttribute('aria-disabled','true')
+     wrap.setAttribute('aria-label','Frame Interpolation')
+     wrap.setAttribute('aria-describedby',help.id)
+     const reason=graphics===null?'WebGL 2 is unavailable. Enable WebGL and hardware acceleration in your browser, then reload.':'Interpolation could not load. Reload the page to try again.'
+     if(help.textContent!==reason)help.textContent=reason
+   }else{
+     closeHelp()
+     for(const key of ['tabindex','role','aria-disabled','aria-label','aria-describedby'])wrap.removeAttribute(key)
+   }
  }
  updateButton()
 }
 function reportFlow(){
+ if(active&&supported()&&!canRender())active=0
  updateButton()
  const labels=['Исходные кадры','Смешивание соседних кадров','Расчёт движения на GPU','Готовые карты движения']
  if(active&&supported()&&!engineRequest)engineRequest=prepareFlow(mode).catch(fallback)
  if(active===3&&supported())ensureField()
  const entry=fields.get(fieldName())
- parent.motionTest.statusLine.textContent=
+ if(test)test.statusLine.textContent=
   !supported()?'Выберите Film для сравнения':decodeError?'Не удалось открыть кадры AVIF':
   !active?labels[0]:
   failed?'WebGL2 недоступен · оригинал':active===2&&liveError?'MEMC недоступен · оригинал':
   active===3&&entry?.error?'Карты не загрузились · оригинал':
   active===3&&!entry?.bytes?'Загрузка карт движения…':!paint?'Загрузка кадров…':labels[active]
 }
-window.switchFlow=on=>{active=on===true?3:on;if(!on)hideFlow();reportFlow()}
+const switchFlow=on=>{active=on===true?3:on;if(!on)hideFlow();reportFlow()}
 function fallback(e){console.warn(e);failed=true;paint=null;hideFlow();reportFlow()}
-canvas.addEventListener('webglcontextlost',()=>fallback('context lost'))
+canvas.addEventListener('webglcontextlost',()=>{graphics=null;fallback('context lost')})
 let lastDraw=''
 function renderFlow(i,t){
  const entry=fields.get(fieldName())
- if(!active||!paint||!supported()||i>=max()||(active===3&&!entry?.bytes)||(active===2&&liveError))return hideFlow()
+ if(!active||!paint||!supported()||i>=maximum()||(active===3&&!entry?.bytes)||(active===2&&liveError))return hideFlow()
  // 30 fps source at 1x: one midpoint per pair, even on 120 Hz screens.
  if(rate===1){
    t=t<.5?0:.5
@@ -142,9 +202,29 @@ function renderFlow(i,t){
  try{if(paint(i,t,entry?.bytes,mode,active)===false)return hideFlow();if(active===2&&liveError)return hideFlow();canvas.style.display='block'}catch(e){fallback(e)}
 }
 async function prepareFlow(initialMode){
- const lib=parent.motionTest.engine()
+ const lib=host.picoMotionEngine??=import('./engine.js')
  const first=cache[initialMode][0]
- try{await first.decode()}catch(e){decodeError=true;throw e}
+ await Promise.all([lib,first.decode().catch(e=>{decodeError=true;throw e})])
  paint=(await lib).setup(canvas,cache,wobble,initialMode,e=>{liveError=true;reportFlow();console.warn(e)})
  reportFlow()
+}
+
+mountInterpolation(menu)
+if(test)window.switchFlow=switchFlow
+if(!window.WebGL2RenderingContext)graphics=null
+else if('IntersectionObserver' in window){
+ const check=new IntersectionObserver(entries=>{
+   if(entries.some(entry=>entry.isIntersecting)){
+     check.disconnect()
+     canRender()
+     updateButton()
+   }
+ })
+ check.observe(box)
+}else canRender()
+return {
+ hide:hideFlow,draw:renderFlow,
+ speed(value){rate=value;selectSpeed()},
+ view(value){mode=value;hideFlow();reportFlow()}
+}
 }

@@ -487,6 +487,7 @@ main[id] .channel>.toggle{font-size:12px!important}
 
 }</style><link rel="preload" href="assets/f0fd43574d804dc94b.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/49f1f6d66d757b3334.woff2" as="font" type="font/woff2" crossorigin><style>html.boot main{opacity:0}html.boot main *{transition:none!important;animation:none!important}</style><script>document.documentElement.classList.add("boot");setTimeout(()=>document.documentElement.classList.remove("boot"),1300)</script></head>
 <body><main id="s3" aria-label="The Missed Bite"><div aria-hidden="true" class="edge"></div></main>
+<script src="motion/flow.js?h=da275f408c9f"></script>
 <script>const slide=3,M={"poster":"assets/1a8f75601659bcfdf4.avif","pose":"assets/2fd4c07d09397e44f4.avif","frames":[["assets/50c5188272a4906707.avif","assets/e872a0d291ca2c6b31.avif","assets/a0ced57594b34236d1.avif","assets/9c07bbce63c6799870.avif","assets/2fd4c07d09397e44f4.avif","assets/782fffecfd7e547774.avif","assets/b863bc30d3c2eb9047.avif","assets/bee38e99e7f81ddc7a.avif","assets/3e5336268cabb147c2.avif","assets/191b8137e6da830c27.avif","assets/3947dd8950bfd66e4b.avif","assets/3597c5d77b6da8168e.avif","assets/98a6268f7f6241d8c6.avif","assets/4efd93a60bbaa6d7ff.avif","assets/e1610d48d1c0e9826d.avif","assets/eeba7d89290db36350.avif","assets/8ccd88d75c50b0d344.avif","assets/a9170971dfdf8db44b.avif","assets/327eddb2e39000737a.avif","assets/92eee8a3d20d67663f.avif","assets/39a6c98c68ebd4bb7a.avif","assets/e6e3235118cbac6888.avif","assets/2361259d86699d2aa5.avif","assets/fc5bd00796e5370dd4.avif"],["assets/dbf79e703e37b46136.avif","assets/328205afe135aec93b.avif","assets/2365aace46505d9273.avif","assets/78d52efed158a11b9a.avif","assets/bc80bd4249ce2f9f20.avif","assets/cbeda66f5f0cb6437f.avif","assets/01d37a18b786694817.avif","assets/bbb88ad6dc702ea646.avif","assets/f55f5563a449a1686f.avif","assets/7c6dc02c77604805b7.avif","assets/6beaca248e5fad4db5.avif","assets/51f29814fb6ad496ea.avif","assets/422738e515b47de596.avif","assets/f03f3d76a8897435cf.avif","assets/4acad6670ac0ad1579.avif","assets/ae1b3b8c82d350e0c2.avif","assets/0916fcb4b862bb27e9.avif","assets/39439e88c9d5ffdc12.avif","assets/a685979a703c8f635b.avif","assets/5d161708ef086fd43d.avif","assets/6e473d973565026fd4.avif","assets/bcc9d62d018dd751b8.avif","assets/41a090630aef14b447.avif","assets/f74b46f10d71516767.avif"],["assets/8f420fa5deca204790.avif","assets/8bcc2d572f4a951e74.avif","assets/632946419683eb78bb.avif","assets/b5abe17d89331083bc.avif","assets/140233c54758f1f56b.avif","assets/0ebf7548c32ea1c5bb.avif","assets/0683351cd52be4d46e.avif"]]};</script><script>'use strict';
 const $=s=>document.querySelector(s),root=$('main'),clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n)),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function fit(){const w=document.documentElement.clientWidth,h=document.documentElement.clientHeight;if(!w||!h)return;const scale=Math.min(w/1920,h/1080);root.style.setProperty('--s',scale);root.style.setProperty('--mx',(w-1920*scale)/2+'px');root.style.setProperty('--my',(h-1080*scale)/2+'px')}
@@ -663,7 +664,8 @@ function sequence(wobble){
    if(next!==index)show(next)
   },()=>{scrubbing=true;pause();tipAt(index)},()=>{scrubbing=false;if(!keySeeking)popupMotion(tip,false)},1/max(),24)
  let track=controls.range,tip=el('span','tip',null,null,track),dots=track.querySelector('.dots')
- const menu=speed(wobble?1008:806,wobble?562:916,rate,r=>{rate=r;if(playing)start(false)})
+ const menu=speed(wobble?1008:806,wobble?562:916,rate,r=>{rate=r;flow?.speed(r);if(playing)start(false)})
+ const flow=window.createPicoFlow?.({box,cache,wobble,still,maximum:max,menu,initialRate:rate})
  let keySeeking=false
  function endKeySeek(){keySeeking=false;if(!scrubbing)popupMotion(tip,false)}
  track.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key))keySeeking=true},true)
@@ -677,9 +679,9 @@ function sequence(wobble){
   img.src=wobble&&mode===0&&f===96?M.clay:cache[mode][index].src;img.alt=labels[mode]+' · Frame '+f
   controls.draw(f,index/max());tipAt(index)
  }
- function pause(){playing=false;cancelAnimationFrame(anim);controls.running(false)}
+ function pause(){flow?.hide();playing=false;cancelAnimationFrame(anim);controls.running(false)}
  function tick(t){if(!playing)return;const duration=still()?800:1000/(30*rate),i=(base+Math.floor(Math.max(0,t-t0)/duration))%(max()+1)
-  if(i!==index)show(i);anim=requestAnimationFrame(tick)}
+  if(i!==index)show(i);flow?.draw(i,Math.max(0,t-t0)/duration%1);anim=requestAnimationFrame(tick)}
  function start(rewind=true){pause();if(rewind&&index===max())show(0);playing=true;base=index;t0=performance.now();controls.running(true);anim=requestAnimationFrame(tick)}
  function toggle(){playing?pause():start()}
  const saved=new Map()
@@ -690,7 +692,7 @@ function sequence(wobble){
   initialized=true
   const from=group(mode),to=group(i),f=frames()[index]
   saved.set(from,f)
-  mode=i
+  mode=i;flow?.view(i)
   const dest=saved.has(to)?saved.get(to):frames().reduce((a,b)=>Math.abs(b-f)<Math.abs(a-f)?b:a)
   if(playing&&from!==to){base=frames().indexOf(dest);t0=performance.now()}
   menu.hidden=still();drawFrameTicks(dots,frames().length)
@@ -930,7 +932,7 @@ body main#s6>.metrics>span:not(.v-run){color:#888;opacity:1!important}
   nodes.filter(Boolean).forEach(n=>d.append(n));return d
  }
  if(get('.play'))group('transport',[get('.play'),get('.rail'),get('.clock')])
- if(get('.tabs'))group('switches',[get('.tabs'),get('.speed')])
+ if(get('.tabs'))group('switches',[get('.tabs'),get('.speed'),get('.motion-switch')])
  if(slide===3)group('notes',[...m.querySelectorAll('.caption')])
  if(slide===8)group('stage',[get('.card')])
  if(slide===7){

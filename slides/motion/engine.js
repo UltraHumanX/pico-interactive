@@ -3,6 +3,7 @@ export function setup(canvas,cache,wobble,initialMode,onFailure){
  canvas.width=images[0].naturalWidth;canvas.height=images[0].naturalHeight
  const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false})
  if(!gl)throw Error('WebGL2')
+ gl.viewport(0,0,canvas.width,canvas.height)
  function link(fragment,screen=true){
  const program=gl.createProgram()
  function attach(type,src){
