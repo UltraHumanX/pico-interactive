@@ -658,7 +658,10 @@ function sequence(wobble){
  let mode=0,index=times[0].indexOf(wobble?96:100),rate=.5,playing=false,anim=0,t0=0,base=0
  const still=()=>wobble?mode!==0:mode===2,frames=()=>times[mode],max=()=>frames().length-1
  const cache=M.frames.map(a=>a.map(src=>{let i=new Image();i.src=src;return i}))
- let scrubbing=false;const controls=transport(x,ty,wobble?1176:240,wobble?494:522,wobble?100:1008,toggle,p=>show(Math.round(p*max())),()=>{scrubbing=true;pause()},()=>{scrubbing=false;if(!keySeeking)popupMotion(tip,false)},1/max(),24)
+ let scrubbing=false;const controls=transport(x,ty,wobble?1176:240,wobble?494:522,wobble?100:1008,toggle,p=>{
+   const next=Math.round(p*max())
+   if(next!==index)show(next)
+  },()=>{scrubbing=true;pause();tipAt(index)},()=>{scrubbing=false;if(!keySeeking)popupMotion(tip,false)},1/max(),24)
  let track=controls.range,tip=el('span','tip',null,null,track),dots=track.querySelector('.dots')
  const menu=speed(wobble?1008:806,wobble?562:916,rate,r=>{rate=r;if(playing)start(false)})
  let keySeeking=false
