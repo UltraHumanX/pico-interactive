@@ -23,13 +23,13 @@ svg{width:45%;fill:currentColor}
 video{cursor:pointer}
 .playing .play,.muted .loud,#film:not(.playing) .pause,#film:not(.muted) .quiet{display:none}
 .playing.idle .controls:not(:focus-within):not(:hover){opacity:0;pointer-events:none}
-</style>
+html,body,main,#film,video,img,iframe{background-color:#040301}body{min-height:100vh}iframe{background:#040301;color-scheme:dark}html{overscroll-behavior-y:none}</style>
 </head>
 <body>
 <main aria-label="PICO by Andrey Grigorenko">
 <img src="media/cover.jpg" fetchpriority="high" alt="PICO. A 3D animated short by UltraAndy">
 <section id="film" aria-label="Watch the short film">
-<video src="media/pico.mp4" poster="media/first.jpg" controls preload="metadata" playsinline loop aria-label="Pico tries to catch a fly"></video>
+<video src="media/pico.mp4#t=0.001" controls preload="auto" playsinline loop aria-label="Pico tries to catch a fly"></video>
 <div class="controls">
 <button aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M5 4Q5 1 8 3L21 11Q23 12 21 13L8 21Q5 23 5 20Z"/><path class="pause" d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button>
 <button aria-label="Mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9h4l6-5v16l-6-5H2z"/><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path class="loud" d="M15 8q4 4 0 8M18 5q7 7 0 14"/><path class="quiet" d="M16 9l6 6m0-6-6 6"/></g></svg></button>

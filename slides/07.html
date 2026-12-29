@@ -235,7 +235,44 @@ main.direct-svg .subtitle{white-space:nowrap}
 main.direct-svg[aria-label="Building Pico"] .caption{width:505px!important;text-wrap:balance}
 main.direct-svg .control-title{display:flex;align-items:center;gap:9px;line-height:32px;white-space:nowrap}
 body{position:fixed;inset:0;overflow:hidden}
-</style><style>.tip{transform-origin:50% 100%;left:var(--p)}.options{animation:none!important}.options[inert]{pointer-events:none}</style><style>.rail,.card[role=slider]{touch-action:pan-y pinch-zoom!important}</style><style>
+</style><style>.tip{transform-origin:50% 100%;left:var(--p)}.options{animation:none!important}.options[inert]{pointer-events:none}</style><style>.rail,.card[role=slider]{touch-action:pan-y pinch-zoom!important}</style><style>html,body,main{background-color:#040301!important}
+.grip{display:none}
+@media(any-pointer:coarse){
+ body .rail[role=slider],body .card[role=slider],body .wave[role=slider]{touch-action:pan-y pinch-zoom!important}
+ .rail[role=slider]:before{content:'';position:absolute;left:0;right:0;top:50%;height:var(--touchH,100%);transform:translateY(-50%)}
+ body [role=slider]>.grip{display:block;position:absolute;left:var(--p);top:50%;transform:translate(-50%,-50%);touch-action:pinch-zoom!important;pointer-events:auto;z-index:2}
+ .play,.tabs button,.speed button,.toggle,.track,.layer-choice,.reset{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+ .tabs button:after,.options button:after{inset:-12px -4px}
+}
+.rail .dots{inset:0!important;padding:0 12px;clip-path:inset(0 0 0 calc(var(--p) + 15px))}
+.rail>.thumb{z-index:1}
+.rail>.tip{z-index:3}
+@media(prefers-reduced-motion:no-preference){
+ .rail>.fill{transition:width 58ms linear}
+ .rail>.thumb{transition:left 58ms linear,scale .16s ease}
+ .rail>.dots{transition:clip-path 58ms linear}
+ .rail:active>.thumb{transition-duration:32ms,.12s}
+ .rail:active>.fill,.rail:active>.dots{transition-duration:32ms}
+}
+.rail>.thumb,.rail>i:last-of-type{transform-origin:center;transition:scale 145ms cubic-bezier(.2,.8,.25,1),left 58ms linear}
+.rail.held>.thumb,.rail.held>i:last-of-type{scale:1.36;transition-duration:105ms,32ms}
+.rail.held>.dots,.rail.held>.fill{transition-duration:32ms}
+@media(prefers-reduced-motion:reduce){.rail>.thumb,.rail>i:last-of-type{transition:none!important}}
+body button.layer-choice{touch-action:pan-y pinch-zoom!important}
+@media(any-pointer:coarse){
+ .rail[role=slider]>.grip{border-radius:50%}
+}
+.layer-choice,.tabs,.speed,.play,.control-title{z-index:4}
+.speed{z-index:6}
+.card[role=slider]>img:nth-child(4){transform-origin:0 50%;transition:scale .14s ease}
+.card[role=slider].held>img:nth-child(4){scale:1.13}
+.control-title{pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ .card[role=slider]>img:nth-child(2){transition:clip-path 45ms linear}
+ .card[role=slider]>img:nth-child(3){transition:left 45ms linear}
+ .card[role=slider]>img:nth-child(4){transition:left 45ms linear,scale .14s ease}
+}
+</style><style>
 .tabs button.v-panel{isolation:auto;z-index:auto}
 .tabs button.v-panel>.v-shape{z-index:-2}
 .tabs .pill{z-index:-1}
@@ -274,22 +311,47 @@ function tabs(names,x,y,onchange,label='View'){
  function set(i,emit=true){index=i;buttons.forEach((v,k)=>v.setAttribute('aria-pressed',i===k));let b=buttons[i];pill.style.width=b.offsetWidth+'px';pill.style.transform='translateX('+b.offsetLeft+'px)';if(emit)onchange(i)}
  const buttons=names.map((n,i)=>button(n,'',null,null,()=>set(i),row))
  row.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();e.stopPropagation();set((index+(e.key==='ArrowRight'?1:-1)+names.length)%names.length);buttons[index].focus()}}
- set(0,false);paint();document.fonts.ready.then(paint);return {row,set,buttons}
+ set(0,false);paint();document.fonts.ready.then(paint);addEventListener('resize',()=>requestAnimationFrame(paint));return {row,set,buttons}
 }
+function addGrip(n){
+ const g=document.createElement('span')
+ g.className='grip';g.setAttribute('aria-hidden','true');n.append(g)
+ function measure(){
+  const b=n.getBoundingClientRect()
+  if(!b.width)return
+  const unit=n.offsetWidth/b.width
+  g.style.width=(n.matches('.card')?60:46)*unit+'px'
+  g.style.height=n.matches('.card')?'100%':44*unit+'px'
+  n.style.setProperty('--touchH',Math.min(44*unit,n.offsetHeight*1.52)+'px')
+ }
+ new ResizeObserver(measure).observe(n)
+ addEventListener('resize',()=>requestAnimationFrame(measure))
+ requestAnimationFrame(measure)
+}
+document.addEventListener('pointerdown',e=>{
+ const rail=e.target.closest('.rail,.card[role=slider]');if(!rail||!e.isPrimary)return
+ rail.classList.add('held')
+ const release=ev=>{if(ev.pointerId!==undefined&&ev.pointerId!==e.pointerId)return
+ rail.classList.remove('held')
+ for(const t of ['pointerup','pointercancel','lostpointercapture','blur'])window.removeEventListener(t,release,true)}
+ for(const t of ['pointerup','pointercancel','lostpointercapture','blur'])window.addEventListener(t,release,true)
+},true)
+
 function drag(n,start,move,finish=()=>{}){
  let pid=null,pending=null;
- n.addEventListener('pointerdown',e=>{if(pid!==null||e.button!==0)return;e.preventDefault();pid=e.pointerId;n.setPointerCapture(pid);if(e.pointerType==='touch'&&n.getAttribute('role')==='slider')pending=e;else start(e)})
- n.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;if(pending){let dx=Math.abs(pending.clientX-e.clientX),dy=Math.abs(pending.clientY-e.clientY);if(dx<5||dy>dx)return;start(pending);pending=null}move(e)})
+ n.addEventListener('pointerdown',e=>{if(pid!==null||e.button!==0)return;e.preventDefault();pid=e.pointerId;n.setPointerCapture(pid);if(e.pointerType==='touch'&&n.getAttribute('role')==='slider'&&!e.target.closest('.grip'))pending=e;else start(e)})
+ n.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;if(pending){let dx=Math.abs(pending.clientX-e.clientX),dy=Math.abs(pending.clientY-e.clientY);if(dy>6&&dy>dx*1.35){pending=null;pid=null;return}if(dx<4)return;start(pending);pending=null}move(e)})
  for(const type of ['pointerup','pointercancel','lostpointercapture'])n.addEventListener(type,e=>{if(pid!==e.pointerId)return;pid=null;if(pending){const began=pending;pending=null;if(e.type!=='pointerup')return;start(began)}finish(e)})
 }
 function rel(el,e){const b=el.getBoundingClientRect();return clamp((e.clientX-b.left)/b.width)}
 function slider(n,name,step,change,begin=()=>{},end=()=>{}){
  let value=0;n.tabIndex=0;n.setAttribute('role','slider');n.setAttribute('aria-label',name);n.setAttribute('aria-valuemin',0);n.setAttribute('aria-valuemax',100)
  function paint(p,text){value=clamp(p);n.style.setProperty('--p',value*100+'%');n.setAttribute('aria-valuenow',(100*value).toFixed(2));n.setAttribute('aria-valuetext',text||Math.round(100*value)+'%')}
- const move=e=>change(rel(n,e))
- drag(n,e=>{begin();move(e)},move,e=>{if(e.type==='pointerup')move(e);end()})
+ let offset=0
+ const move=e=>change(clamp((e.clientX-n.getBoundingClientRect().left)/n.getBoundingClientRect().width-offset))
+ drag(n,e=>{offset=e.target.closest(".grip")?rel(n,e)-value:0;begin();if(!offset)move(e)},move,e=>{if(e.type==='pointerup')move(e);end()})
  n.onkeydown=e=>{let stepSize=n.stepValue||step;let v=({ArrowLeft:value-stepSize,ArrowDown:value-stepSize,ArrowRight:value+stepSize,ArrowUp:value+stepSize,Home:0,End:1})[e.key];if(v===undefined)return;e.preventDefault();e.stopPropagation();begin();change(clamp(v));end()}
- paint(0);return paint
+ if(n.matches('.rail,.card'))addGrip(n);paint(0);return paint
 }
 function rail(x,y,w,dots=0){let a=el('div','rail',x,y-30);a.style.width=w+'px';el('div','base',null,null,a);const d=el('div','dots',null,null,a);d.innerHTML='<i></i>'.repeat(dots);el('div','fill',null,null,a);el('div','thumb',null,null,a);return a}
 function transport(x,y,rx,w,right,toggle,seek,begin,end,step,dots){
@@ -386,12 +448,12 @@ track.tabIndex=0;track.setAttribute('role','slider');track.setAttribute('aria-la
 function paint(p,s){track.style.setProperty('--p',p*100+'%');track.setAttribute('aria-valuenow',Math.round(p*5));track.setAttribute('aria-valuetext',s)}
 track.onkeydown=e=>{if(e.key==='Escape'){overview();return}let k=({ArrowLeft:current-1,ArrowDown:current-1,ArrowRight:current+1,ArrowUp:current+1,Home:0,End:5})[e.key];if(k!==undefined){e.preventDefault();select(clamp(k,0,5))}}
 {
- let x,moved,origin,pressed,startY,vertical
- const bindDrag=n=>drag(n,e=>{pressed=buttons.indexOf(n);startY=e.clientY;vertical=false;x=e.clientX;moved=false;origin=rel(track,e)},e=>{
+ let x,moved,origin,pressed,startY,vertical,locked
+ const bindDrag=n=>drag(n,e=>{locked=!!e.target.closest('.grip');pressed=buttons.indexOf(n);startY=e.clientY;vertical=false;x=e.clientX;moved=false;origin=rel(track,e)},e=>{
  if(vertical)return
  if(!moved&&e.pointerType==='touch'){
   const dx=Math.abs(e.clientX-x),dy=Math.abs(e.clientY-startY)
-  if(dy>=5&&dy>dx){vertical=true;return}
+  if(dy>=5&&dy>dx*1.35&&!locked){vertical=true;return}
   if(dx<5)return
  }
  if(!moved&&Math.abs(e.clientX-x)<4)return
@@ -403,7 +465,7 @@ track.onkeydown=e=>{if(e.key==='Escape'){overview();return}let k=({ArrowLeft:cur
  if(mode==='one'&&current===i)overview()
  else select(i)
  })
- bindDrag(track);buttons.forEach(bindDrag)
+ addGrip(track);bindDrag(track);buttons.forEach(bindDrag)
 }
 const panel=el('div','pos',0,0)
 panel.style.cssText+=';width:700px;transform-origin:100px 300px;transform:scale(1.2);pointer-events:none'
