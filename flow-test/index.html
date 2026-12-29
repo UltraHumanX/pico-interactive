@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<meta name="theme-color" content="#040301">
+<title>PICO | Film motion test</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:white;background:#040301;font:15px/1.45 system-ui,sans-serif}
+header{margin:auto;padding:20px 5% 0;max-width:1700px;display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap}
+nav{display:flex;padding:4px;border-radius:32px;background:#1f1e1c}
+button{color:white;border:none;border-radius:28px;background:none;padding:12px 17px;font:inherit;cursor:pointer;touch-action:manipulation}
+button[aria-pressed=true]{color:#040301;background:#c9ff42}
+output{color:#bab8b5;font-size:14px}
+iframe{display:block;width:100%;height:auto;aspect-ratio:16/9;border:0;background:#040301}
+@media(max-width:680px){header{padding-top:14px}button{padding:10px 14px}output{min-height:22px}}
+</style>
+<header><nav aria-label="Режим воспроизведения"><button aria-pressed="false">Оригинал</button><button aria-pressed="true">Optical Flow</button></nav><output aria-live="polite">Загрузка…</output></header>
+<iframe title="The Missed Bite"></iframe>
+<script>
+const frame=document.querySelector('iframe'),statusLine=document.querySelector('output')
+const buttons=[...document.querySelectorAll('button')]
+window.motionTest={enabled:true,statusLine}
+function choose(on){
+ window.motionTest.enabled=on
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(on))))
+ frame.contentWindow.switchFlow?.(on)
+}
+buttons.forEach((b,i)=>b.onclick=()=>choose(!!i))
+addEventListener('message',e=>{
+ if(e.source===frame.contentWindow && Number.isFinite(e.data?.picoHeight))frame.style.height=Math.ceil(e.data.picoHeight)+'px'
+})
+async function load(){
+ const [slide,shader]=await Promise.all(['../slides/03.html','flow.js'].map(async url=>{
+   const r=await fetch(url);if(!r.ok)throw Error(r.status);return r.text()
+ }))
+ function change(s,key,value){
+   if(!s.includes(key))throw Error('Slide layout changed')
+   return s.replace(key,()=>value)
+ }
+ let s=slide.replace(/\r\n/g,'\n').replaceAll('assets/','../slides/assets/')
+ s=change(s,'rate=.5,playing=false','rate=.25,playing=false')
+ s=change(s,'let scrubbing=false;const controls=transport',shader+'\n let scrubbing=false;const controls=transport')
+ s=change(s,'function pause(){playing=false;', 'function pause(){hideFlow();playing=false;')
+ s=change(s,'if(i!==index)show(i);anim=requestAnimationFrame(tick)', 'if(i!==index)show(i);renderFlow(i,Math.max(0,t-t0)/duration%1);anim=requestAnimationFrame(tick)')
+ s=change(s,'mode=i\n  const dest=', 'mode=i;hideFlow();reportFlow()\n  const dest=')
+ frame.srcdoc=s
+}
+load().catch(e=>{console.error(e);statusLine.textContent='Не удалось открыть тест. Обновите страницу.'})
+</script>
+</html>
