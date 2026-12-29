@@ -34,25 +34,24 @@ function mountInterpolation(menu){
  #s3 .motion-switch svg{width:55%;height:55%;pointer-events:none}
  #s3 .motion-switch button:focus-visible{outline:2px solid white;outline-offset:3px}
  #s3 .motion-note{position:absolute;top:calc(100% + 12px);right:0;color:#b9b8b5;font:500 19px/1.35 Pico,sans-serif;white-space:nowrap;pointer-events:none}
+ #s3 .motion-note:not([hidden]){animation:flow-notice 3.2s ease both}
+ @keyframes flow-notice{0%,86%{opacity:1}100%{opacity:0}}
  @media(max-width:1099px){
- body main#s3 .speed:not([hidden]){display:flex;align-items:center;gap:7px;flex-shrink:0}
+ body main#s3 .speed:not([hidden]){display:flex;align-items:center;gap:12px;flex-shrink:0}
  #s3 .motion-switch{position:static;order:-1;width:44px;height:44px}
- #s3 .motion-note{top:calc(100% + 9px);font-size:13px}
- body main#s3[id]>.switches{margin-bottom:31px!important}
+ #s3 .motion-note{top:calc(100% + 10px);font-size:13px}
  }
- @media(max-width:510px){
- body main#s3 .tabs{gap:4px}
- body main#s3 .tabs button,body main#s3 .speed>button{padding:0 10px;font-size:13px}
- body main#s3 .speed>button{gap:3px}
+ @media(max-width:519px),(min-width:760px) and (max-width:999px){
+ body main#s3[id]>.switches{display:grid;grid-template-columns:100%;grid-template-rows:44px 44px;row-gap:20px;align-items:center}
+ #s3 .tabs{justify-self:start}
+ #s3 .speed{width:100%;justify-content:flex-end}
+ #s3 .speed:before{content:'Playback';order:-2;margin-right:auto;font:500 clamp(14px,3.8vw,16px)/1.3 Pico,sans-serif;color:#fff}
+ #s3 .motion-note{top:calc(100% + 8px)}
  }
- @media(max-width:374px){
- body main#s3 .tabs button,body main#s3 .speed>button{padding:0 7px!important;font-size:12px!important}
- body main#s3 .speed:not([hidden]){gap:4px}
+ @media(min-width:760px) and (max-width:999px){
+ body main#s3[id]{padding-bottom:max(5vw,36px)}
  }
- @media(max-width:334px){
- body main#s3 .switches{flex-wrap:wrap}
- body main#s3 .speed{margin-left:auto}
- }`
+ `
  document.head.append(style)
  const wrap=document.createElement('div'),toggle=document.createElement('button'),note=document.createElement('span')
  wrap.className='motion-switch'
