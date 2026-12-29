@@ -27,7 +27,8 @@ function canRender(){
 }
 canvas.style.cssText='display:none;pointer-events:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover'
 box.append(canvas)
-let active=test?.enabled||0,paint=null,failed=false,decodeError=false
+const defaultFlow=()=>rate===.25||rate===.5?3:0
+let active=test?test.enabled||0:defaultFlow(),paint=null,failed=false,decodeError=false
 function hideFlow(){if(canvas.style.display!=='none')canvas.style.display='none'}
 const fields=new Map()
 const fieldName=()=>wobble||mode===1?'wire':'flow'
@@ -43,7 +44,7 @@ function ensureField(){
 let updateButton=()=>{}
 function selectSpeed(){
  if(!test){
-   active=rate===.25?3:0
+   active=defaultFlow()
    hideFlow()
  }
  reportFlow()
@@ -217,11 +218,11 @@ else if('IntersectionObserver' in window){
    if(entries.some(entry=>entry.isIntersecting)){
      check.disconnect()
      canRender()
-     updateButton()
+     reportFlow()
    }
  })
  check.observe(box)
-}else canRender()
+}else{canRender();reportFlow()}
 return {
  hide:hideFlow,draw:renderFlow,
  speed(value){rate=value;selectSpeed()},
