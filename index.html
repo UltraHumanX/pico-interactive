@@ -390,8 +390,10 @@ document.addEventListener('load',e=>{
      }));
      const end=Math.max(duration,rows[rows.length-1].at+slide);
      let settled=false;
-     const start=performance.now();
+     let start;
      function draw(now){
+       // Anchor elapsed time to the first painted frame, even on a busy scroll.
+       if(start===undefined)start=now;
        const ms=Math.max(0,now-start);
        if(ms>=end)return finish();
        for(const {el,at} of rows){
@@ -430,11 +432,15 @@ document.addEventListener('load',e=>{
        // Keep the link inside the wet ink while the side rays unfold.
        const margin=fitX<.8 ? .34*cx*body*(1-body) : 0;
        const rx=poolX+body*cx*core*1.14,ry=poolY+body*cy*core;
+       // Grow from a 3px dot while the ray morph runs on its original clock.
+       const intro=.06+.94*ease(ms/220);
        for(let i=0;i<count;i++){
          const {x,y,stretch,j,dx,dy}=points[i];
          const scale=body+(growth[j]-body+offsets[j])*stretch;
          xs[i]=margin*dx+rx*dx*(1-reveal)+reveal*(poolX*dx+x*scale);
          ys[i]=ry*dy*(1-reveal)+reveal*(poolY*dy+y*scale);
+         xs[i]=intro*xs[i]+(1-intro)*1.5*unitX*dx;
+         ys[i]=intro*ys[i]+(1-intro)*1.5*unitY*dy;
        }
        // Soften the entire contour while the ink is gathering. Narrow the
        // filter continuously, keeping each peak attached to both flanks.
@@ -463,7 +469,7 @@ document.addEventListener('load',e=>{
        art.style.opacity='1';
        raf=requestAnimationFrame(draw);
      }
-     draw(start);
+     raf=requestAnimationFrame(draw);
    }catch(e){finish()}
  }
  function enter(){
