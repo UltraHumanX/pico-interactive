@@ -285,10 +285,15 @@ body button.layer-choice{touch-action:pan-y pinch-zoom!important}
 
 .rail>.dots>i{flex:none;margin-inline:-1.5px;opacity:1!important}
 
-body main[id] .rail>.dots{inset:0 5px!important}
-@media(max-width:1099px){body main[id] .rail>.dots{inset:0 3.5px!important}}
-body main[id] .rail>:is(.thumb,.grip,.tip,.knob){left:calc(var(--p) + var(--edge,0px))!important}
-body main[id] .rail>.fill{width:calc(var(--p) + var(--edge,0px))!important}
+/* All sample centers run from 14px to width - 14px, including the thumb. */
+body main[id] .rail{--cap:5px;--start:calc(14px - var(--cap));--center:calc(var(--p) + var(--edge,0px))}
+@media(max-width:1099px){body main[id] .rail{--cap:3px}}
+body main[id] .rail>.dots{inset:0 14px!important}
+body main[id] .rail>:is(.thumb,.grip,.tip,.knob){left:var(--center)!important}
+body main[id] .rail>:is(.base,.fill){left:var(--start);height:calc(2 * var(--cap))!important}
+body main[id] .rail>.fill{width:calc(var(--center) - var(--start))!important}
+body main[id] .rail>.base{width:calc(100% - 2 * var(--start))!important}
+body main#s7 .rail>div:first-child{margin-inline:14px;width:calc(100% - 28px)!important}
 </style><style>
 .tabs button.v-panel{isolation:auto;z-index:auto}
 .tabs button.v-panel>.v-shape{z-index:-2}

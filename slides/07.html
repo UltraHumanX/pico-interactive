@@ -271,10 +271,15 @@ body button.layer-choice{touch-action:pan-y pinch-zoom!important}
 
 .rail>.dots>i{flex:none;margin-inline:-1.5px;opacity:1!important}
 
-body main[id] .rail>.dots{inset:0 5px!important}
-@media(max-width:1099px){body main[id] .rail>.dots{inset:0 3.5px!important}}
-body main[id] .rail>:is(.thumb,.grip,.tip,.knob){left:calc(var(--p) + var(--edge,0px))!important}
-body main[id] .rail>.fill{width:calc(var(--p) + var(--edge,0px))!important}
+/* All sample centers run from 14px to width - 14px, including the thumb. */
+body main[id] .rail{--cap:5px;--start:calc(14px - var(--cap));--center:calc(var(--p) + var(--edge,0px))}
+@media(max-width:1099px){body main[id] .rail{--cap:3px}}
+body main[id] .rail>.dots{inset:0 14px!important}
+body main[id] .rail>:is(.thumb,.grip,.tip,.knob){left:var(--center)!important}
+body main[id] .rail>:is(.base,.fill){left:var(--start);height:calc(2 * var(--cap))!important}
+body main[id] .rail>.fill{width:calc(var(--center) - var(--start))!important}
+body main[id] .rail>.base{width:calc(100% - 2 * var(--start))!important}
+body main#s7 .rail>div:first-child{margin-inline:14px;width:calc(100% - 28px)!important}
 </style><style>
 .tabs button.v-panel{isolation:auto;z-index:auto}
 .tabs button.v-panel>.v-shape{z-index:-2}
@@ -619,7 +624,7 @@ const layers=M.layers.map((src,i)=>{const a=picture(src,hero,'','pos');a.style.c
 const names=['Voronoi','Cells','Mask','Relief','Pigment','Final'],notes=['Each dark spot marks the center of a Voronoi cell','Each cell gets its own ID so I can vary the color of each scale','White marks the raised centers and black marks the seams','The height map lifts each scale off the skin','I sampled each stripe at the center of the scale so the color stops at the edges','The ridges catch the light along Pico’s back']
 const say=caption(100,300,490),track=el('div','rail',110,518);track.style.width='595px';track.style.height='34px'
 track.innerHTML='<div style="width:100%;height:2px;background:#ffffff28;border-radius:4px"></div>'
-for(let i=0;i<6;i++)el('i','pos',null,13,track).style.cssText+=';left:calc('+i*20+'% + '+(5-10*i/5)+'px);margin-left:-4px;width:8px;height:8px;background:#ccc;border-radius:50%'
+for(let i=0;i<6;i++)el('i','pos',null,13,track).style.cssText+=';left:calc('+i*20+'% + '+(14-28*i/5)+'px);margin-left:-4px;width:8px;height:8px;background:#ccc;border-radius:50%'
 const knob=el('i','pos',null,9,track);knob.style.cssText+=';left:var(--p);margin-left:-8px;width:16px;height:16px;background:white;border-radius:50%;box-shadow:0 1px 5px #0006;pointer-events:none'
 hero.classList.remove('interact')
 hero.style.pointerEvents='none'

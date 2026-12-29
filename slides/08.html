@@ -271,10 +271,15 @@ body button.layer-choice{touch-action:pan-y pinch-zoom!important}
 
 .rail>.dots>i{flex:none;margin-inline:-1.5px;opacity:1!important}
 
-body main[id] .rail>.dots{inset:0 5px!important}
-@media(max-width:1099px){body main[id] .rail>.dots{inset:0 3.5px!important}}
-body main[id] .rail>:is(.thumb,.grip,.tip,.knob){left:calc(var(--p) + var(--edge,0px))!important}
-body main[id] .rail>.fill{width:calc(var(--p) + var(--edge,0px))!important}
+/* All sample centers run from 14px to width - 14px, including the thumb. */
+body main[id] .rail{--cap:5px;--start:calc(14px - var(--cap));--center:calc(var(--p) + var(--edge,0px))}
+@media(max-width:1099px){body main[id] .rail{--cap:3px}}
+body main[id] .rail>.dots{inset:0 14px!important}
+body main[id] .rail>:is(.thumb,.grip,.tip,.knob){left:var(--center)!important}
+body main[id] .rail>:is(.base,.fill){left:var(--start);height:calc(2 * var(--cap))!important}
+body main[id] .rail>.fill{width:calc(var(--center) - var(--start))!important}
+body main[id] .rail>.base{width:calc(100% - 2 * var(--start))!important}
+body main#s7 .rail>div:first-child{margin-inline:14px;width:calc(100% - 28px)!important}
 </style><style>
 .tabs button.v-panel{isolation:auto;z-index:auto}
 .tabs button.v-panel>.v-shape{z-index:-2}
@@ -679,12 +684,8 @@ function control(label,y,step,fn,dots=24){
  const r=rail(1008,y+62,522,dots),set=slider(r,label,step,fn)
  return{update(p,t){set(p,t);output.textContent=t},visible(on){lab.hidden=r.hidden=!on},r}
 }
-function setP(i){pupil=clamp(i,0,18);pControl.update(pupil<7?pupil/14:.5+(pupil-7)/22,radius[pupil]+'%');redraw()}
-const pControl=control('Pupil radius',650,1/18,p=>setP(Math.round(p<=.5?p*14:7+(p-.5)*22)),19)
-pControl.r.querySelectorAll('.dots i').forEach((dot,i)=>{
-  dot.style.position='absolute'
-  dot.style.left=100*(i<7?i/14:.5+(i-7)/22)+'%'
-})
+function setP(i){pupil=clamp(i,0,18);pControl.update(pupil/18,radius[pupil]+'%');redraw()}
+const pControl=control('Pupil radius',650,1/18,p=>setP(Math.round(p*18)),19)
 pControl.r.onkeydown=e=>{let i=({ArrowLeft:pupil-1,ArrowRight:pupil+1,ArrowDown:pupil-1,ArrowUp:pupil+1,Home:0,End:18})[e.key];if(i!==undefined){e.preventDefault();setP(i)}}
 function setSize(p){size=Math.round(p*2);iControl.update(size/2,iris[size].toFixed(2));redraw()}
 const iControl=control('Iris size',754,.5,setSize,3)
