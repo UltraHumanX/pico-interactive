@@ -286,30 +286,43 @@ document.addEventListener('load',e=>{
      if(i&&angle<knots[knots.length-1]-Math.PI)angle+=Math.PI*2;
      knots.push(angle);
    }
-   const points=[];
-   function point(index,angle,tangent,knot){
-     const dx=Math.cos(angle),dy=Math.sin(angle);
-     const x=nums[index]-cx,y=nums[index+1]-cy;
-     // Keep the handles at a shared knot on the same clock.
-     const lead=.18*Math.sin(knot*3+.4)+.12*Math.cos(knot*5);
-     points.push({x,y,px:dx-tangent*dy,py:dy+tangent*dx,lead});
+   // Both source silhouettes have the same ten tips in contour order.
+   // Shuffle start slots once per splash, never during a frame.
+   const tips=[0,1,4,5,9,12,13,16,17,22];
+   const offsets=tips.map((_,i)=>i*10);
+   for(let i=offsets.length-1;i>0;i--){
+     const j=Math.floor(Math.random()*(i+1));
+     [offsets[i],offsets[j]]=[offsets[j],offsets[i]];
    }
-   point(0,knots[0],0,knots[0]);
+   const delays=knots.map((_,i)=>{
+     let k=0;
+     while(tips[k+1]<=i)k++;
+     const next=tips[k+1]??(knots.length-1);
+     const f=(i-tips[k])/(next-tips[k]);
+     return offsets[k]*(1-f)+offsets[(k+1)%tips.length]*f;
+   });
+   const points=[];
+   function point(index,knot,tangent){
+     const angle=knots[knot],dx=Math.cos(angle),dy=Math.sin(angle);
+     const x=nums[index]-cx,y=nums[index+1]-cy;
+     points.push({x,y,px:dx-tangent*dy,py:dy+tangent*dx,delay:delays[knot]});
+   }
+   point(0,0,0);
    for(let i=1;i<knots.length;i++){
-     const a=knots[i-1],b=knots[i],handle=4/3*Math.tan((b-a)/4);
-     point(i*6-4,a,handle,a);
-     point(i*6-2,b,-handle,b);
-     point(i*6,b,0,b);
+     const handle=4/3*Math.tan((knots[i]-knots[i-1])/4);
+     point(i*6-4,i-1,handle);
+     point(i*6-2,i,-handle);
+     point(i*6,i,0);
    }
    const ns='http://www.w3.org/2000/svg';
-   const drop=document.createElementNS(ns,'svg'),lip=document.createElementNS(ns,'path'),bead=document.createElementNS(ns,'path');
+   const drop=document.createElementNS(ns,'svg'),bead=document.createElementNS(ns,'path');
    const height=base.clientHeight,width=base.clientWidth;
    const boxWidthRatio=Math.min(.56,height/art.clientWidth*1.04);
    const radius=Math.min(32,Math.max(20,width*.042),height*.076);
    drop.setAttribute('class','ink-drop');
    drop.setAttribute('viewBox',[-width/2,0,width,height].join(' '));
    bead.setAttribute('fill','#000');
-   drop.append(lip,bead);
+   drop.append(bead);
    base.append(drop);
    let raf;
    reset=()=>{
@@ -325,44 +338,15 @@ document.addEventListener('load',e=>{
      paths.forEach(p=>{if(p!==main)p.style.visibility='hidden'});
      const clamp=x=>Math.min(1,Math.max(0,x));
      const ease=x=>clamp(x)**2*(3-2*clamp(x));
-     // One continuous fall from the top edge through separation to impact.
-     const impact=188, spreadDuration=402, travel=height*.5;
-     const split=impact*(Math.sqrt(.36**2+2.56*3.48*radius/travel)-.36)/1.28;
+     const impact=135, spreadDuration=402, travel=height*.5;
+     const lastRay=spreadDuration+Math.max(...offsets);
      function drip(ms){
-       const progress=clamp(ms/impact);
-       const distance=travel*progress*(.36+.64*progress);
-       const release=clamp(ms/split);
-       const depth=distance/radius;
-       const rx=Math.sqrt(release)*(1.12-.2*ease((release-.48)/.52));
-       const belly=depth-Math.min(rx,depth*.53);
-       const shoulder=4.5-1.6*release;
-       lip.setAttribute('transform','scale('+radius+')');
-       if(ms<split){
-         // Interpolate the tangent handles together so the shoulder never creases.
-         const pinch=ease((release-.16)/.84);
-         const mix=(a,b)=>a+(b-a)*pinch;
-         const waist=mix(rx+.62,rx*(1-release)),joint=mix(belly*.42,depth*.34);
-         const dx=.48*(1-pinch),dy=joint*.49;
-         const lower=belly+(depth-belly)*.5523,curve=.5523*rx;
-         const handle=mix(.96,1.42);
-         lip.setAttribute('d',`M${-shoulder} -.02
-           C${-waist-handle} -.02 ${-waist-dx} ${joint-dy} ${-waist} ${joint}
-           C${-waist+dx} ${joint+dy} ${-rx} ${belly-(belly-joint)*.42} ${-rx} ${belly}
-           C${-rx} ${lower} ${-curve} ${depth} 0 ${depth}
-           S${rx} ${lower} ${rx} ${belly}
-           C${rx} ${belly-(belly-joint)*.42} ${waist-dx} ${joint+dy} ${waist} ${joint}
-           C${waist+dx} ${joint-dy} ${waist+handle} -.02 ${shoulder} -.02Z`);
-         return;
-       }
-       const snap=ease((ms-split)/32),recoil=1-ease((ms-split)/63);
-       const d=1.18*recoil,round=.08+.72*snap;
-       lip.setAttribute('d',`M-2.9 -.02 C${-round} -.02 ${-round} ${d} 0 ${d} S${round} -.02 2.9 -.02Z`);
-       const fall=clamp((ms-split)/(impact-split)),hit=ease((ms-impact+5)/35);
-       const bottom=distance+hit*radius*.35;
-       // Stretch the tail in flight and flatten the soft tip into the impact.
-       const sx=radius*(.92+.08*snap-.39*fall*fall+1.45*hit);
-       const length=radius*(2.3-.14*snap+1.97*fall*fall-3.35*hit);
-       const ry=Math.min(length*.46,sx),tip=(.08+.18*snap+.46*hit)*sx;
+       // A detached drop enters the clipped panel already in motion.
+       const fall=clamp(ms/impact),hit=ease((ms-impact+5)/35);
+       const bottom=travel*fall*(.72+.28*fall)+hit*radius*.35;
+       const sx=radius*(1-.39*fall*fall+1.45*hit);
+       const length=radius*(2.16+1.97*fall*fall-3.35*hit);
+       const ry=Math.min(length*.46,sx),tip=(.26+.46*hit)*sx;
        bead.setAttribute('d',`M0 ${-length} C${tip} ${-length} ${sx} ${-ry-(length-ry)*.43} ${sx} ${-ry}
          C${sx} ${-.4477*ry} ${.5523*sx} 0 0 0 S${-sx} ${-.4477*ry} ${-sx} ${-ry}
          C${-sx} ${-ry-(length-ry)*.43} ${-tip} ${-length} 0 ${-length}Z`);
@@ -372,18 +356,17 @@ document.addEventListener('load',e=>{
      function draw(now){
        const ms=Math.max(0,now-start),t=ms-impact+5;
        if(t<52)drip(ms);else if(drop.isConnected)drop.remove();
-       if(t>=114)reveal.setAttribute('height',ease((t-114)/114));
-       if(t>=spreadDuration)return finish();
+       if(t>=167)reveal.setAttribute('height',ease((t-167)/114));
+       if(t>=lastRay)return finish();
        if(t>=0){
          // The impact makes a small puddle. Each ray follows the same
-         // velocity profile with a slight lead or lag, fading at both ends.
-         const progress=inkTravel(t/spreadDuration);
+         // velocity profile on its own clock, with both handles synchronized.
          const poolX=cx*boxWidthRatio*(.04+.48*ease(t/58));
          const poolY=cy*(.015+.21*ease(t/67));
          let d='';
          for(let i=0;i<points.length;i++){
-           const {x,y,px,py,lead}=points[i];
-           const edge=progress+lead*progress*(1-progress);
+           const {x,y,px,py,delay}=points[i];
+           const edge=inkTravel(clamp((t-delay)/spreadDuration));
            const X=poolX*px+(x-poolX*px)*edge;
            const Y=poolY*py+(y-poolY*py)*edge;
            d+=(i===0?'M':i%3===1?'C':' ')+(cx+X).toFixed(3)+' '+(cy+Y).toFixed(3);
