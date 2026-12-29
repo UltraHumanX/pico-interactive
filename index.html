@@ -424,7 +424,8 @@ document.addEventListener('load',e=>{
          const drag=resistance[i];
          offsets[i]=-growth[i]*.94*drag*(1-ease(ms/(350+1650*drag)));
        }
-       const reveal=ease((ms-65)/430);
+       const morphTime=ms*2;
+       const reveal=ease((morphTime-65)/430);
        const core=fitX<.8 ? .72 : .39;
        // Keep the link inside the wet ink while the side rays unfold.
        const margin=fitX<.8 ? .105*cx*body*(1-ease((ms-350)/450)) : 0;
@@ -437,7 +438,7 @@ document.addEventListener('load',e=>{
        }
        // Soften the entire contour while the ink is gathering. Narrow the
        // filter continuously, keeping each peak attached to both flanks.
-       const spread=55*(1-ease(ms/850))**2;
+       const spread=55*(1-ease(morphTime/850))**2;
        for(let pass=0;pass<spread;pass++){
          const w=.25*Math.min(1,spread-pass);
          for(let i=0;i<count;i++){
