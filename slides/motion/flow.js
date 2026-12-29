@@ -53,7 +53,8 @@ function mountInterpolation(menu){
  if(test)return
  const style=document.createElement('style')
  style.textContent=`
- #s3 .motion-switch{position:absolute;left:770px;top:916px;transform:translateX(-100%);z-index:21}
+ #s3 .playback-tools{position:absolute;right:1004px;top:916px;display:flex;align-items:center;gap:var(--tab-gap,10px);z-index:21}
+ body main#s3 .playback-tools>.speed,body main#s3 .playback-tools>.motion-switch{position:relative!important;inset:auto!important;flex:none}
  #s3 .speed{z-index:22}
  #s3 .motion-switch[hidden]{display:none!important}
  body main#s3 .motion-switch button{display:block;height:48px;cursor:pointer;background:transparent;color:#fff;border:0;border-radius:999px;padding:0;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:manipulation;font:500 21.6px/1 Pico,sans-serif;white-space:nowrap;transition:none;transform:none;-webkit-tap-highlight-color:transparent}
@@ -86,18 +87,15 @@ function mountInterpolation(menu){
  @media(min-width:1100px){#s3 .motion-help{width:326px;font-size:19px;padding:14px 18px}}
  #s3 .motion-switch button:focus-visible{outline:2px solid white;outline-offset:4px}
  @media(max-width:1099px){
- body main#s3[id]>.switches{display:grid;grid-template-columns:1fr auto;grid-template-rows:44px 44px;row-gap:18px;align-items:center}
- #s3 .tabs{justify-self:start}
- body main#s3[id]>.switches.motion-inline{grid-template-columns:1fr auto auto;grid-template-rows:44px;column-gap:12px}
- #s3 .switches.motion-inline .motion-switch{grid-column:2;grid-row:1}
- #s3 .switches.motion-inline .speed{grid-column:3;grid-row:1}
- #s3 .motion-switch{grid-column:1/-1;grid-row:2;justify-self:start}
+ body main#s3[id]>.switches{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:var(--tab-gap,8px);row-gap:18px}
+ #s3 .playback-tools{flex:none;flex-wrap:wrap;gap:var(--tab-gap,8px)}
+ body main#s3 .playback-tools .speed .options{left:0!important;right:auto!important}
  body main#s3 .motion-switch button{height:44px;font-size:clamp(13px,3.7vw,16px)}
  #s3 .motion-face{gap:8px;padding:0 17px 0 14px}
  #s3 .motion-icon{width:20px;height:20px}
  }
  `
- if(wobble)style.textContent=style.textContent.replaceAll('#s3','#s4').replace('left:770px;top:916px;transform:translateX(-100%)','left:1154px;top:562px')
+ if(wobble)style.textContent=style.textContent.replaceAll('#s3','#s4').replace('right:1004px;top:916px','left:1008px;top:562px')
  document.head.append(style)
  const wrap=document.createElement('div'),toggle=document.createElement('button'),note=document.createElement('span')
  wrap.className='motion-switch'
@@ -127,23 +125,19 @@ function mountInterpolation(menu){
  wrap.addEventListener('keydown',e=>{if(e.key==='Escape')closeHelp()})
  document.addEventListener('pointerdown',e=>{if(!wrap.contains(e.target))closeHelp()})
 
- requestAnimationFrame(()=>{
+ document.addEventListener('DOMContentLoaded',()=>{
    const row=wrap.closest('.switches')
    if(!row)return
    const tabs=row.querySelector('.tabs')
+   const tools=document.createElement('div')
+   tools.className='playback-tools'
+   menu.before(tools)
+   tools.append(menu,wrap)
    function fit(){
-     if(wrap.hidden)return
-     if(innerWidth>=1100){
-       wrap.style.left=(wobble?menu.offsetLeft+menu.offsetWidth+14:menu.offsetLeft-14)+'px'
-       row.classList.remove('motion-inline')
-       return
-     }
-     wrap.style.removeProperty('left')
-     const room=row.clientWidth-tabs.offsetWidth-toggle.offsetWidth-Math.max(menu.offsetWidth,94)
-     row.classList.toggle('motion-inline',room>=36)
+     row.style.setProperty('--tab-gap',getComputedStyle(tabs).columnGap)
    }
-   const observer=new ResizeObserver(fit)
-   for(const node of [row,tabs,menu,toggle])observer.observe(node)
+   new ResizeObserver(fit).observe(tabs)
+   window.addEventListener('resize',fit)
    fit()
  })
  const spring='linear(0, 0.002 0.3%, 0.01 0.7%, 0.038 1.4%, 0.08 2.1%, 0.144 2.9%, 0.282 4.3%, 0.745 8.5%, 0.867 9.8%, 0.963 11%, 1.046 12.3%, 1.107 13.6%, 1.128 14.2%, 1.147 14.9%, 1.161 15.6%, 1.17 16.3%, 1.174 17%, 1.175 17.8%, 1.171 18.6%, 1.163 19.4%, 1.138 21.1%, 1.051 25.6%, 1.03 26.8%, 1.013 28%, 0.997 29.3%, 0.984 30.7%, 0.975 32.1%, 0.971 33.5%, 0.969 35.1%, 0.971 36.8%, 0.998 45.4%, 1.003 48%, 1.005 50.7%, 1.005 54.2%, 0.999 67.7%, 1)'
