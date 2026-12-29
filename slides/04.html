@@ -543,6 +543,32 @@ function slider(n,name,step,change,begin=()=>{},end=()=>{}){
  n.onkeydown=e=>{let stepSize=n.stepValue||step;let v=({ArrowLeft:value-stepSize,ArrowDown:value-stepSize,ArrowRight:value+stepSize,ArrowUp:value+stepSize,Home:0,End:1})[e.key];if(v===undefined)return;e.preventDefault();e.stopPropagation();begin();change(clamp(v));end()}
  if(n.matches('.rail,.card'))addGrip(n);paint(0);return paint
 }
+function drawFrameTicks(container,count){
+ const ns='http://www.w3.org/2000/svg'
+ const svg=document.createElementNS(ns,'svg')
+ svg.setAttribute('aria-hidden','true')
+ svg.style.cssText='display:block;width:100%;height:100%;overflow:hidden;fill:white'
+ for(let i=0;i<count;i++){
+  const dot=document.createElementNS(ns,'circle')
+  dot.setAttribute('cx',100*i/(count-1)+'%')
+  dot.setAttribute('cy','50%')
+  svg.append(dot)
+ }
+ container.replaceChildren(svg)
+ function size(){
+  const pitch=container.getBoundingClientRect().width/(count-1)
+  const unit=container.clientWidth/Math.max(1,container.getBoundingClientRect().width)
+  const radius=Math.min(1.45,pitch*.19*unit)
+  svg.style.opacity=pitch<6?'.55':'.8'
+  for(const dot of svg.children)dot.setAttribute('r',radius)
+ }
+ container.tickObserver?.disconnect()
+ container.tickObserver=new ResizeObserver(size)
+ container.tickObserver.observe(container)
+ size()
+}
+
+
 function rail(x,y,w,dots=0){let a=el('div','rail',x,y-30);a.style.width=w+'px';el('div','base',null,null,a);const d=el('div','dots',null,null,a);d.innerHTML='<i></i>'.repeat(dots);el('div','fill',null,null,a);el('div','thumb',null,null,a);return a}
 function transport(x,y,rx,w,right,toggle,seek,begin,end,step,dots){
  const play=button('Play','play',x,y-30,toggle),range=rail(rx,y,w,dots),time=el('output','clock',null,y-20);time.style.right=right+'px'
@@ -647,7 +673,7 @@ function sequence(wobble){
   mode=i
   const dest=saved.has(to)?saved.get(to):to===1?frames()[0]:frames().reduce((a,b)=>Math.abs(b-f)<Math.abs(a-f)?b:a)
   if(playing&&from!==to){base=frames().indexOf(dest);t0=performance.now()}
-  menu.hidden=still();dots.innerHTML='<i></i>'.repeat(frames().length)
+  menu.hidden=still();drawFrameTicks(dots,frames().length)
   track.stepValue=1/max();show(frames().indexOf(dest))
   if(wobble)say(['I rigged his belly with two springs','His toes spread, then grip the branch','I staggered three shape keys to send a ripple down his tail'][i],['Frames 88 to 136','Frames 15, 18, 20, 22, 25 and 29','Frames 96, 100, 104, 107, 110 and 113'][i])
   if(!reduced)img.animate([{opacity:.55,transform:'scale(1.012)'},{opacity:1,transform:'none'}],{duration:150,easing:'ease-out'})
