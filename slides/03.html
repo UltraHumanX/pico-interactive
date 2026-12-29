@@ -157,8 +157,8 @@ h2{font-size:40px;line-height:59px}
 .rail .dots{inset:0;justify-content:space-between}
 .rail .dots i{width:3px;height:3px;background-size:contain}
 .rail .dots i:first-child,.rail .dots i:last-child{opacity:0}
-.rail:active .dots i:not(:first-child):not(:last-child){opacity:.9}
-@media (hover:hover){.rail .dots i{transition:transform .14s var(--spring)}.rail:hover .dots i{transform:scale(1.35)}}
+
+
 @media (pointer:coarse){.tabs button:after,.options button:after{content:'';position:absolute;inset:-9px -2px}.play:after{content:'';position:absolute;inset:-10px 0}}
 @font-face{font-family:Pico;src:url(assets/49f1f6d66d757b3334.woff2) format("woff2");font-weight:500;font-display:swap}html,body,button,p,output{font-weight:500}h1,h2{font-weight:700}.caption p,.subtitle{opacity:.75}.options{padding:12px;min-width:132px;border-radius:32px;bottom:56px;background:#252421fa}.options button+button{margin-top:8px}.options button:after{inset:-3px 0}.options button[aria-pressed=true]:hover{background:white;color:black}.options button{height:42px}.speed:has(.options:not([hidden]))~.clock,main:has(.speed .options:not([hidden])) .clock{visibility:hidden}</style><style>main:before{content:"";position:absolute;inset:0 0 auto;box-sizing:border-box;height:96px;border-top:8px solid #040301;pointer-events:none;z-index:20;background:linear-gradient(to top,rgba(4,3,1,0),rgba(4,3,1,.16) 24%,rgba(4,3,1,.84) 68%,#040301 92%)}</style><style>/* Each word is an inline vector. Only the accessibility copy remains as HTML. */
 .v-run,.v-word{pointer-events:none}
@@ -244,19 +244,11 @@ body{position:fixed;inset:0;overflow:hidden}
  .play,.tabs button,.speed button,.toggle,.track,.layer-choice,.reset{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  .tabs button:after,.options button:after{inset:-12px -4px}
 }
-.rail .dots{inset:0!important;padding:0 12px;clip-path:inset(0 0 0 calc(var(--p) + 15px))}
+.rail .dots{inset:0!important;padding:0;z-index:0;pointer-events:none}
 .rail>.thumb{z-index:1}
 .rail>.tip{z-index:3}
-@media(prefers-reduced-motion:no-preference){
- .rail>.fill{transition:width 58ms linear}
- .rail>.thumb{transition:left 58ms linear,scale .16s ease}
- .rail>.dots{transition:clip-path 58ms linear}
- .rail:active>.thumb{transition-duration:32ms,.12s}
- .rail:active>.fill,.rail:active>.dots{transition-duration:32ms}
-}
-.rail>.thumb,.rail>i:last-of-type{transform-origin:center;transition:scale 145ms cubic-bezier(.2,.8,.25,1),left 58ms linear}
-.rail.held>.thumb,.rail.held>i:last-of-type{scale:1.36;transition-duration:105ms,32ms}
-.rail.held>.dots,.rail.held>.fill{transition-duration:32ms}
+.rail>.thumb,.rail>i:last-of-type{transform-origin:center;transition:scale 145ms cubic-bezier(.2,.8,.25,1)}
+.rail.held>.thumb,.rail.held>i:last-of-type{scale:1.36;transition-duration:105ms}
 @media(prefers-reduced-motion:reduce){.rail>.thumb,.rail>i:last-of-type{transition:none!important}}
 body button.layer-choice{touch-action:pan-y pinch-zoom!important}
 @media(any-pointer:coarse){
@@ -272,6 +264,12 @@ body button.layer-choice{touch-action:pan-y pinch-zoom!important}
  .card[role=slider]>img:nth-child(3){transition:left 45ms linear}
  .card[role=slider]>img:nth-child(4){transition:left 45ms linear,scale .14s ease}
 }
+
+.rail>.dots>i,.rail>i:not(:last-of-type){transition:none!important;animation:none!important;transform:none!important;scale:1!important;pointer-events:none}
+.rail>.fill{z-index:1}
+.rail>.thumb{z-index:2;pointer-events:none}
+
+.rail>.dots>i{flex:none;margin-inline:-1.5px;opacity:1!important}
 </style><style>
 .tabs button.v-panel{isolation:auto;z-index:auto}
 .tabs button.v-panel>.v-shape{z-index:-2}
@@ -320,7 +318,7 @@ body main[id] .caption{width:100%!important}
 .caption p,.hint{font:500 15px/1.45 Pico,sans-serif!important;white-space:normal!important;margin-top:4px}
 .notes{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:5px!important}
 .notes h2{font-size:17px}.notes p{font-size:14px!important}
-#s6>.pos{font-size:14px!important;display:flex;align-items:center;gap:5px;margin-top:12px;color:#aaa}
+#s6>.pos{font-size:14px!important;display:flex;align-items:center;gap:5px;margin-top:12px;color:#fff}
 #s6>.pos *{font-size:14px!important}
 #s7 .hero{aspect-ratio:1279/1082}
 #s7 .layers{width:100%!important;pointer-events:auto!important;display:flex;flex-direction:column;margin-top:12px}
@@ -328,7 +326,7 @@ body main[id] .caption{width:100%!important}
 .layers .rail i{top:50%!important;translate:0 -50%}
 .layers .labels{display:flex;justify-content:space-between;order:-2;margin-top:-8px!important}
 .labels button{position:relative;inset:auto!important;transform:none!important;font:500 clamp(11px,3.4vw,16px)/1 Pico,sans-serif!important;height:44px;letter-spacing:-.02em}
-.layers .hint{order:2;font-size:13px!important;margin-top:9px}
+.layers .hint{order:-4;font-size:13px!important;margin-top:9px}
 .layers .caption{min-height:95px;margin-top:6px}
 #s8 .control-title{font:500 16px/1.3 Pico,sans-serif!important;margin-top:10px;display:flex;gap:6px}
 #s8 .reset{height:44px!important;width:70px!important;margin:0!important}
@@ -352,11 +350,11 @@ main[id]:before{display:none}
 .switches button[aria-pressed=false],.channel .toggle:not([aria-pressed=true]){box-shadow:inset 0 0 0 1px #ffffff24!important}
 .channel .toggle[aria-pressed=true]{color:#040301;background:#ccff44!important}
 .play.running:before{width:14px;height:16px;margin:0}
-#s6>.pos span{opacity:.8!important}
+#s6>.metrics>span:not(.v-run){color:#888;opacity:1!important}
 #s4 .caption,#s6 .caption{min-height:78px}
 #s8 .stage .card{max-width:none}
-.rail .dots{padding:0 11px}
-#s4 .dots i:nth-child(even){display:none}
+
+
 #s5 .card>.grip{min-width:60px}
 body main[id]{padding:44px 5.25% 32px}
 main[id]>.subtitle{margin-top:9px}
@@ -742,7 +740,7 @@ function panel(o,color,radius,stroke){
 const defs=[
  ['.tabs button','none',24,'#1d1c1a'],['.pill','white',24],
  ['.speed>button','#1d1c1a',24],['.options button','none',24],
- ['.base','#ffffff40',5],['.fill','white',5],['.tip','white',11.52],['.toggle','none',12,'#343432'],
+ ['.tip','white',11.52],['.toggle','none',12,'#343432'],
  ['.rail>div:not([class])','#ffffff28',1],['.rail>i:not(:last-of-type)','#ccc',4],['.rail>i:last-of-type','white',8],
  ['.pos>i:not([class])','#d9d9d9',2],['main>div.pos[style*="1600px"]','#46433f',40]
 ];
@@ -895,6 +893,12 @@ body main[id] .speed .options{height:auto!important;min-height:0!important;grid-
  body main[id] .speed .options{width:142px!important;border-radius:32px!important}
  body main[id] .speed .options>button{height:48px!important}
 }
+
+body main[id] .rail>.base,body main[id] .rail>.fill{border-radius:999px!important;background-color:#ffffff40!important;transition:none!important}
+body main[id] .rail>.fill{background-color:#fff!important}
+body main[id] .rail>:is(.base,.fill)>.v-shape{display:none!important}
+body main#s6>.metrics{color:#fff}
+body main#s6>.metrics>span:not(.v-run){color:#888;opacity:1!important}
 </style><script>(()=>{
  const m=document.querySelector('main'),get=s=>m.querySelector(s)
  function group(cls,nodes){
