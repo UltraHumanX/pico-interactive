@@ -53,6 +53,61 @@ iframe{aspect-ratio:auto;height:680px}
 
 .story{display:flow-root}
 }
+</style><style>.deck,main>picture{position:relative;display:block}
+.deck iframe{opacity:0;transition:opacity .18s ease}
+.deck.ready iframe{opacity:1}
+.skel{position:absolute;inset:0;overflow:hidden;pointer-events:none;transition:opacity .16s ease;opacity:0}
+.loading .skel{opacity:1}
+.skel i,.skel b{position:absolute;display:block;background:#1b1a16;border-radius:100px;overflow:hidden}
+.skel b{inset:9% 5% 9% 51%;border-radius:clamp(16px,2.4vw,48px)}
+.skel i{left:5%;top:14%;width:29%;height:5%;background:#282621}
+.skel i:nth-child(2){top:23%;width:21%;height:2.2%}
+.skel i:nth-child(3){top:42%;width:34%;height:3.2%}
+.skel i:nth-child(4){top:49%;width:26%;height:3.2%}
+.skel i:nth-child(5){top:82%;width:39%;height:1.5%}
+.reverse .skel{transform:scaleX(-1)}
+.reverse .skel i{left:auto;right:52%}
+.compare .skel b{inset:25% 5% 5%}
+.compare .skel i{left:50%;transform:translateX(-50%);top:7%}
+.compare .skel i:nth-child(2){top:16%}
+.compare .skel i:nth-child(n+3){display:none}
+.skel :is(i,b)::after,.loading-image::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 20%,#fff5cd0b 43%,#fff5cd13 50%,#fff5cd0b 57%,transparent 80%);transform:translateX(-100%)}
+.loading-image{overflow:hidden;background:#14130f}
+#film.loading-image::before{z-index:1}
+.loading-image::before{animation:sweep 1.65s ease-in-out infinite}
+.loading.inview .skel :is(i,b)::after{animation:sweep 1.65s ease-in-out infinite}
+.reverse.loading.inview .skel :is(i,b)::after{animation-direction:reverse}
+@keyframes sweep{to{transform:translateX(100%)}}
+@media(max-width:759px){
+ .deck:not(.compare) .skel{transform:none}
+ .deck:not(.compare) .skel b{inset:105px 5% auto;aspect-ratio:860/880;border-radius:24px}
+ .deck:not(.compare) .skel i{left:5%;right:auto;top:30px;height:25px;width:56%}
+ .deck:not(.compare) .skel i:nth-child(2){top:72px;height:12px;width:41%}
+ .deck:not(.compare) .skel i:nth-child(3){top:calc(92vw + 142px);width:65%;height:16px}
+ .deck:not(.compare) .skel i:nth-child(4){top:calc(92vw + 175px);width:45%;height:12px}
+ .deck:not(.compare) .skel i:nth-child(5){top:calc(92vw + 221px);width:87%;height:6px}
+ .compare .skel i{height:6%;width:57%}
+ .compare .skel i:nth-child(2){width:36%;height:3%}
+}
+@media(prefers-reduced-motion:reduce){
+ .skel,.deck iframe{transition:none}
+ .loading.inview .skel :is(i,b)::after,.loading-image::before{animation:none}
+}
+@media(max-width:759px){
+ #animation{height:calc(80vw + 454px)}
+ #wobble{height:calc(92vw + 454px)}
+ #compare{height:calc(54vw + 168px)}
+ #rig{height:calc(92vw + 379px)}
+ #skin{height:calc(74vw + 395px)}
+ #eyes{height:calc(92vw + 534px)}
+ #sound{height:calc(87vw + 765px)}
+}
+@media(min-width:760px) and (max-width:1099px){
+ .deck iframe{height:54vw}
+ #sound{height:calc(14vw + 609px)}
+ #eyes{height:max(54vw,479px)}
+ #compare{height:calc(41vw + 134px)}
+}
 </style></head>
 <body><script>
 addEventListener('message',e=>{
@@ -68,19 +123,19 @@ document.addEventListener('load',e=>{
 <main aria-label="PICO by Andrey Grigorenko">
 <picture><source media="(max-width:759px)" type="image/webp" srcset="media/cover-mobile.webp"><img src="media/cover.jpg" fetchpriority="high" alt="PICO. A 3D animated short by UltraAndy"></picture>
 <section id="film" aria-label="Watch the short film">
-<video poster="media/first.jpg" src="media/pico.mp4" preload="auto" playsinline loop aria-label="Pico tries to catch a fly"></video>
+<video poster="media/first.jpg" data-file="media/pico.mp4" preload="auto" playsinline loop aria-label="Pico tries to catch a fly"></video>
 <img class="still" fetchpriority="high" src="media/first.jpg" alt="" width="1920" height="1080">
 <div class="controls">
 <button aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M5 4Q5 1 8 3L21 11Q23 12 21 13L8 21Q5 23 5 20Z"/><path class="pause" d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button>
 <button aria-label="Mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9h4l6-5v16l-6-5H2z"/><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path class="loud" d="M15 8q4 4 0 8M18 5q7 7 0 14"/><path class="quiet" d="M16 9l6 6m0-6-6 6"/></g></svg></button>
 </div>
 </section>
-<iframe id="animation" title="The Missed Bite" data-src="slides/03.html"></iframe>
-<iframe id="wobble" title="The Art of the Wobble" data-src="slides/04.html" loading="lazy"></iframe>
-<iframe id="compare" title="Pico Gets Dressed" data-src="slides/05.html" loading="lazy"></iframe>
-<iframe id="rig" title="Building Pico" data-src="slides/06.html" loading="lazy"></iframe>
-<iframe id="skin" title="Scale by Scale" data-src="slides/07.html" loading="lazy"></iframe>
-<iframe id="eyes" title="Pico’s Hunting Gear" data-src="slides/08.html" loading="lazy"></iframe>
+<div class="deck" aria-busy="true"><iframe id="animation" title="The Missed Bite" data-src="slides/03.html"></iframe><div class="skel" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b></b></div></div>
+<div class="deck reverse" aria-busy="true"><iframe id="wobble" title="The Art of the Wobble" data-src="slides/04.html" loading="lazy"></iframe><div class="skel" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b></b></div></div>
+<div class="deck compare" aria-busy="true"><iframe id="compare" title="Pico Gets Dressed" data-src="slides/05.html" loading="lazy"></iframe><div class="skel" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b></b></div></div>
+<div class="deck" aria-busy="true"><iframe id="rig" title="Building Pico" data-src="slides/06.html" loading="lazy"></iframe><div class="skel" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b></b></div></div>
+<div class="deck" aria-busy="true"><iframe id="skin" title="Scale by Scale" data-src="slides/07.html" loading="lazy"></iframe><div class="skel" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b></b></div></div>
+<div class="deck reverse" aria-busy="true"><iframe id="eyes" title="Pico’s Hunting Gear" data-src="slides/08.html" loading="lazy"></iframe><div class="skel" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b></b></div></div>
 <style>
 @font-face{font-family:Pico;src:url(slides/assets/f0fd43574d804dc94b.woff2);font-weight:700;font-display:swap}
 @font-face{font-family:Pico;src:url(slides/assets/49f1f6d66d757b3334.woff2);font-weight:500;font-display:swap}
@@ -117,7 +172,7 @@ document.addEventListener('load',e=>{
 </style>
 <section class="story"><h2>The Forest</h2><p>I hired invisible leaves to cast shadows on Pico</p><a class="woods" href="media/forest.jpg"><img loading="lazy" src="media/forest.jpg" alt="The forest set and its shadow-casting leaves. Open full image"></a></section>
 <img id="forest" loading="lazy" src="media/forest.jpg" alt="The Forest. I hired invisible leaves to cast shadows on Pico">
-<iframe id="sound" title="Sound Design" data-src="slides/10.html" loading="lazy"></iframe>
+<div class="deck" aria-busy="true"><iframe id="sound" title="Sound Design" data-src="slides/10.html" loading="lazy"></iframe><div class="skel" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b></b></div></div>
 <aside id="appreciate"><span>Enjoyed PICO?</span><span>[<a href="https://www.behance.net/gallery/260577643/PICO-3D-Animated-Short-Interactive-Breakdown" target="_blank" rel="noopener noreferrer"><span>Appreciate on Behance</span> ↗</a>]</span></aside>
 
 <section class="story credits-flow"><h2>The Making Of</h2><p>One artist, one AI, and a very demanding actor</p>
@@ -144,6 +199,82 @@ document.addEventListener('load',e=>{
 </main>
 <script>
 const film=document.querySelector('#film'),v=film.querySelector('video'),[play,sound]=film.querySelectorAll('button')
+function connectFilm(video){
+ const url=video.dataset.file
+ const Source=window.MediaSource||window.ManagedMediaSource
+ const type='video/mp4; codecs="avc1.640032, mp4a.40.2"'
+ if(!Source?.isTypeSupported(type)||!window.ReadableStream||location.protocol==='file:'){
+  video.src=url;return
+ }
+ const source=new Source(),link=URL.createObjectURL(source)
+ const control=new AbortController()
+ const cycle=415/30
+ const startup=setTimeout(()=>{if(!track)fallback()},3000)
+ let track,clip,count=0,busy=false,closed=false
+ function fallback(){
+  if(closed)return
+  closed=true
+  clearTimeout(startup)
+  video.disableRemotePlayback=false
+  const playAgain=!video.paused
+  control.abort()
+  video.removeEventListener('timeupdate',extend)
+  URL.revokeObjectURL(link)
+  video.src=url
+  if(playAgain)video.play().catch(()=>{})
+ }
+ function write(bytes){
+  return new Promise((resolve,reject)=>{
+   track.addEventListener('updateend',resolve,{once:true})
+   track.appendBuffer(bytes)
+  })
+ }
+ async function extend(){
+  if(closed||busy||!clip||count*cycle-video.currentTime>5)return
+  busy=true
+  try{
+   if(count>=2&&track.buffered.length&&track.buffered.start(0)<(count-1)*cycle-.1){
+    await new Promise(resolve=>{
+     track.addEventListener('updateend',resolve,{once:true})
+     track.remove(0,(count-1)*cycle)
+    })
+   }
+   track.timestampOffset=count*cycle
+   await write(clip)
+   count++
+  }catch{fallback()}
+  finally{busy=false}
+ }
+ source.addEventListener('sourceopen',async()=>{
+  try{
+   if(closed)return
+   clearTimeout(startup)
+   track=source.addSourceBuffer(type)
+   track.addEventListener('error',fallback,{once:true})
+   const res=await fetch(url,{signal:control.signal,priority:'high'})
+   if(!res.ok||!res.body)throw Error()
+   const reader=res.body.getReader(),parts=[]
+   for(;;){
+    const {done,value}=await reader.read()
+    if(done)break
+    parts.push(value)
+    await write(value)
+   }
+   clip=await new Blob(parts).arrayBuffer()
+   count=1
+   if(!track.buffered.length||track.buffered.end(0)<cycle-.05)throw Error()
+   extend()
+  }catch{fallback()}
+ },{once:true})
+ video.addEventListener('timeupdate',extend)
+ video.addEventListener('error',e=>{
+  if(!closed){e.stopImmediatePropagation();fallback()}
+ })
+ if(Source===window.ManagedMediaSource)video.disableRemotePlayback=true
+ video.src=link
+}
+connectFilm(v)
+
 let timer
 function show(){film.classList.remove('idle');clearTimeout(timer);timer=setTimeout(()=>film.classList.add('idle'),1800)}
 function update(){film.classList.toggle('playing',!v.paused);film.classList.toggle('muted',v.muted);play.ariaLabel=v.paused?'Play':'Pause';sound.ariaLabel=v.muted?'Unmute':'Mute';show()}
@@ -185,7 +316,7 @@ function toggle(){
  const id=++attempt
  if(!v.paused){v.pause();return}
  film.querySelector('.retry')?.remove()
- if(v.error||v.networkState===3)v.load()
+ if(v.error)v.load()
  filmAudio(!v.muted)
  v.play().catch(err=>{
   if(id===attempt)filmAudio(false)
@@ -203,6 +334,40 @@ new IntersectionObserver(([entry])=>{if(!entry.isIntersecting)v.pause()}).observ
 document.addEventListener('visibilitychange',()=>{if(document.hidden)v.pause()})
 </script>
 <script>(()=>{
+ const watch=new IntersectionObserver(entries=>{
+  for(const e of entries)e.target.classList.toggle('inview',e.isIntersecting)
+ })
+ for(const deck of document.querySelectorAll('.deck')){
+  const frame=deck.querySelector('iframe')
+  watch.observe(deck)
+  let timer
+  function ready(){
+   clearTimeout(timer)
+   watch.unobserve(deck)
+   deck.classList.remove('loading')
+   deck.classList.add('ready')
+   deck.setAttribute('aria-busy','false')
+   setTimeout(()=>deck.querySelector('.skel')?.remove(),220)
+  }
+  frame.addEventListener('load',()=>{
+   if(!frame.hasAttribute('src'))return
+   const doc=frame.contentDocument
+   if(doc?.URL==='about:blank')return
+   if(!doc){ready();return}
+   Promise.resolve(doc.fonts?.ready).then(()=>requestAnimationFrame(()=>requestAnimationFrame(ready)))
+  })
+  timer=setTimeout(()=>{if(!deck.classList.contains('ready'))deck.classList.add('loading')},130)
+ }
+ for(const img of document.querySelectorAll('main>picture img,#film .still,.woods img')){
+  const host=img.parentElement
+  if(img.complete)continue
+  host.classList.add('loading-image')
+  const clear=()=>host.classList.remove('loading-image')
+  img.addEventListener('load',clear,{once:true})
+  img.addEventListener('error',clear,{once:true})
+ }
+})()
+</script><script>(()=>{
  const film=document.querySelector('#film video')
  const credits=document.querySelector('.credits-copy')
  const icons=new IntersectionObserver(entries=>{
