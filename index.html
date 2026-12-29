@@ -41,7 +41,7 @@ main{--footer-gap:clamp(12px,1.4vw,26px);padding-bottom:max(var(--footer-gap),en
 @media(min-width:815px){#appreciate .backdrop{clip-path:url(#base-tablet)}}
 @media(min-width:1150px){#appreciate .backdrop{clip-path:url(#base-wide)}}
 @media(min-width:1540px){#appreciate .backdrop{clip-path:url(#base-ultrawide)}}
-#appreciate :where(.backdrop) svg{position:absolute;left:50%;transform:translateX(-50%);width:max(92%,1240px);height:112%;top:-6%;fill:#000}
+#appreciate :where(.backdrop)>svg{position:absolute;left:50%;transform:translateX(-50%);width:max(92%,1240px);height:112%;top:-6%;fill:#000}
 #appreciate .compact{display:none}
 #appreciate a{color:inherit;text-decoration:none;white-space:nowrap;display:inline-block}
 #appreciate .behance{justify-self:center;color:#c9ff42;text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
@@ -58,6 +58,12 @@ main{--footer-gap:clamp(12px,1.4vw,26px);padding-bottom:max(var(--footer-gap),en
  #appreciate a:after{content:"";position:absolute;inset:-.2em -.4em}
  #appreciate .contacts a:after{inset:0 -.4em}
 }
+</style>
+<style>
+#appreciate .ink-drop,#appreciate .ink-speck{position:absolute;background:#000;left:50%;top:50%;border-radius:50%;pointer-events:none}
+#appreciate .ink-drop{width:clamp(42px,6vw,70px);aspect-ratio:3/4;background:transparent}
+#appreciate .ink-drop svg{display:block;width:100%;height:100%;fill:#000}
+#appreciate.ink-ready .backdrop>svg,#appreciate.ink-ready>span,#appreciate.ink-ready>a,#appreciate.ink-ready>.contacts{opacity:0}
 </style>
 <style>
 .story{display:none}
@@ -230,6 +236,116 @@ document.addEventListener('load',e=>{
 <a class="behance" href="https://www.behance.net/gallery/260577643/PICO-3D-Animated-Short-Interactive-Breakdown" target="_blank" rel="noopener noreferrer">Appreciate on Behance <span class="out" aria-hidden="true">&#8599;&#65038;</span></a>
 <div class="contacts"><a href="mailto:svene690@gmail.com">svene690@gmail.com</a><span aria-hidden="true">*</span><a href="https://t.me/ultraandy" target="_blank" rel="noopener noreferrer">@ultraandy</a></div>
 </footer>
+<script>
+(()=>{
+ const box=document.getElementById('appreciate'), base=box.querySelector('.backdrop');
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ if(!window.IntersectionObserver||!Element.prototype.animate||reduce.matches)return;
+ const copy=[box.querySelector(':scope > span'),box.querySelector('.behance'),box.querySelector('.contacts')];
+ let state='done', reset=null;
+ function finish(){
+   if(reset)reset();
+   box.classList.remove('ink-ready');
+   state='done';
+ }
+ function arm(){
+   if(reduce.matches||box.contains(document.activeElement))return;
+   box.classList.add('ink-ready');
+   state='ready';
+ }
+ function spill(){
+   const art=[...base.querySelectorAll('svg')].find(el=>el.clientWidth);
+   if(!art)return finish();
+   const w=art.clientWidth,h=art.clientHeight,view=art.viewBox.baseVal;
+   const paths=[...art.querySelectorAll('path')], main=paths.reduce((a,b)=>a.getAttribute('d').length>b.getAttribute('d').length?a:b);
+   const original=main.getAttribute('d'), nums=original.match(/-?[0-9.]+/g).map(Number);
+   const fx=view.width/w,fy=view.height/h,cx=view.width/2,cy=view.height/2;
+   const points=[];
+   for(let i=0;i<nums.length;i+=2){
+     const x=(nums[i]-cx)/fx,y=(nums[i+1]-cy)/fy,r=Math.hypot(x,y);
+     points.push({x,y,r,delay:Math.min(76,r/h*42)*(1+.23*Math.sin(Math.atan2(y,x)*5))});
+   }
+   const nodes=[],animations=[];
+   let raf;
+   reset=()=>{
+     cancelAnimationFrame(raf);
+     main.setAttribute('d',original);
+     paths.forEach(p=>p.style.removeProperty('visibility'));
+     art.style.removeProperty('opacity');
+     animations.forEach(a=>a.cancel());
+     nodes.forEach(n=>n.remove());
+     reset=null;
+   };
+   state='running';
+   try{
+     function dot(cls){
+       const el=document.createElement('i');
+       el.className=cls;
+       base.append(el);nodes.push(el);return el;
+     }
+     function animate(el,frames,opt){animations.push(el.animate(frames,{fill:'both',...opt}))}
+     const drop=dot('ink-drop'),height=base.clientHeight;
+     drop.innerHTML='<svg viewBox="0 0 90 120"><path d="M37 8 Q45 -6 53 8 C63 28 89 49 89 76 A44 44 0 0 1 1 76 C1 49 27 28 37 8Z"/></svg>';
+     const pose=(y,xs,ys)=>'translate(-50%,-50%) translateY('+y+'px) scale('+xs+','+ys+')';
+     animate(drop,[
+       {transform:pose(-height*.7,1.15,.85),offset:0,easing:'cubic-bezier(.27,0,.7,.42)'},
+       {transform:pose(-height*.29,.83,1.18),offset:.48,easing:'ease-in'},
+       {transform:pose(-drop.offsetHeight*.57,.72,1.34),offset:.68},
+       {transform:pose(-4,1.7,.42),offset:.79},
+       {transform:pose(0,1.12,.8),opacity:1,offset:.93},
+       {transform:pose(0,1,.65),opacity:0}
+     ],{duration:360});
+     for(let i=0;i<10;i++){
+       const angle=i*2.4+.22,dx=Math.cos(angle)*Math.min(base.clientWidth*.48,height*1.35),dy=Math.sin(angle)*height*.52;
+       const speck=dot('ink-speck'),size=5+i%4*2;
+       speck.style.width=speck.style.height=size+'px';
+       const flight=(k,s)=>'translate(-50%,-50%) translate('+dx*k+'px,'+(dy*k-24*Math.sin(k*Math.PI))+'px) scale('+s+')';
+       animate(speck,[{transform:flight(0,0)},{transform:flight(.76,1),offset:.33},{transform:flight(1,0)}],{delay:251+i%3*9,duration:215+i%4*32});
+     }
+     copy.forEach((el,i)=>animate(el,[{opacity:0,transform:'translateY(7px)'},{opacity:1,transform:'translateY(0)'}],{delay:397+i*39,duration:175,easing:'cubic-bezier(.2,.8,.25,1)'}));
+     paths.forEach(p=>{if(p!==main)p.style.visibility='hidden'});
+     const start=performance.now();
+     function draw(now){
+       const t=now-start-252;
+       if(t>=534)return finish();
+       if(t>=0){
+         let d='';
+         for(let i=0;i<points.length;i++){
+           const {x,y,r,delay}=points[i],u=Math.max(0,(t-delay)/455);
+           const spread=1-Math.exp(-5.65*u)*(Math.cos(11*u)+.514*Math.sin(11*u));
+           const k=Math.min(1,19/Math.max(1,r));
+           const bounce=.13*Math.sin(19*u)*Math.exp(-3.8*u);
+           const sx=k*1.5+(1-k*1.5)*spread*(1+bounce);
+           const sy=k*.62+(1-k*.62)*spread*(1-bounce);
+           d+=(i===0?'M':i%3===1?'C':' ')+(cx+x*sx*fx).toFixed(2)+' '+(cy+y*sy*fy).toFixed(2);
+         }
+         main.setAttribute('d',d+'Z');
+         art.style.opacity='1';
+       }
+       raf=requestAnimationFrame(draw);
+     }
+     raf=requestAnimationFrame(draw);
+   }catch(e){finish()}
+ }
+ const observer=new IntersectionObserver(entries=>{
+   const entry=entries[entries.length-1];
+   if(reduce.matches)return finish();
+   if(!entry.isIntersecting){
+     finish();
+     if(entry.boundingClientRect.top>0)arm();
+   }else if(state==='ready'&&entry.intersectionRect.height>=Math.min(entry.boundingClientRect.height*.50,innerHeight*.40))spill();
+ },{threshold:[0,.1,.15,.2,.25,.3,.35,.4,.45,.5,.55,.6,.75,1]});
+ box.addEventListener('focusin',finish);
+ reduce.addEventListener?.('change',finish);
+ let width=innerWidth;
+ window.addEventListener('resize',()=>{
+   if(state==='running'&&width!==innerWidth)finish();
+   width=innerWidth;
+ });
+ arm();observer.observe(box);
+})();
+</script>
+
 </main>
 <script>
 const film=document.querySelector('#film'),v=film.querySelector('video'),[play,sound]=film.querySelectorAll('button')
