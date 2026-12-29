@@ -94,7 +94,12 @@ document.addEventListener('load',e=>{
 .ring img{width:291%;max-width:none;position:absolute;left:-161.2%;top:-37.2%}
 .story ul{padding:0;list-style:none;columns:2;column-gap:14px;margin:12px 0 34px}
 .story li{break-inside:avoid;padding:4px 0;font-size:13px}
-.story h3+p{margin:3px 0 14px}.story footer{color:#989898;font-size:12px}
+.credits-copy header{display:grid;grid-template-columns:clamp(44px,13vw,56px) 1fr;column-gap:clamp(10px,3vw,14px);align-items:center;margin-bottom:14px}
+.credits-copy header::before{content:"";aspect-ratio:1;background:url(media/credits.jpg) 5.131% 28.125% / 2181.818% auto no-repeat}
+.credits-copy header:nth-of-type(2)::before{background-position:5.131% 62.903%}
+.credits-copy header h3{font-size:clamp(18px,5.38vw,21px)}
+.credits-copy header p{margin:3px 0 0}
+.story footer{color:#989898;font-size:12px}
 .story footer a{color:#fff;margin-top:16px;line-height:44px;border-radius:0}
 
 .story,.story *{box-sizing:border-box}
@@ -129,9 +134,9 @@ document.addEventListener('load',e=>{
 <text text-anchor="middle" x="160" y="230">RTX 5080 + Ryzen 7 9700X</text></g></g>
 <rect x="68" y="172" width="3" height="10" fill="#555548" rx="1.5"/><rect x="165" y="172" width="3" height="10" fill="#ccff44" rx="1.5"/>
 </svg></a>
-<div class="credits-copy"><h3>Andrey Grigorenko</h3><p>Direction &amp; Production</p>
+<div class="credits-copy"><header><div><h3>Andrey Grigorenko</h3><p>Direction &amp; Production</p></div></header>
 <ul><li>Concept &amp; Story</li><li>Character Modeling</li><li>Character Animation</li><li>Animation Timing</li><li>Environment Design</li><li>Lighting &amp; Cinematography</li><li>Base Material Setup</li><li>Sound Design &amp; Editing</li><li>Final Mix</li><li>Presentation &amp; UX/UI Design</li></ul>
-<h3>Codex <span style="opacity:.3">Astra 6.3</span></h3><p>AI Technical Assistance</p>
+<header><div><h3>Codex <span style="opacity:.3">Astra 6.3</span></h3><p>AI Technical Assistance</p></div></header>
 <ul><li>Rigging</li><li>Technical Animation</li><li>Keyframe Interpolation</li><li>Procedural Shader Math</li><li>Workflow Automation</li><li>Python Scripting</li><li>Sound Sourcing</li><li>Interactive Development</li></ul>
 </div><footer>Character inspired by Thiings.co<br>*Blender Cycles, 1920×1080, 30 fps, 512 samples, OptiX Denoiser<a href="media/credits.jpg">View full credits ↗</a></footer></section>
 <img id="credits" loading="lazy" src="media/credits.jpg" alt="The Making Of. Direction and production by Andrey Grigorenko, with AI technical assistance from Codex Astra 6.3. Character inspired by Thiings.co. 18 hours from concept to final render">
