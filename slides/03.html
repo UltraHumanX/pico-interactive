@@ -271,7 +271,8 @@ body button.layer-choice{touch-action:pan-y pinch-zoom!important}
 
 .rail>.dots>i{flex:none;margin-inline:-1.5px;opacity:1!important}
 
-body main[id] .rail>.dots{inset:0 14px!important}
+body main[id] .rail>.dots{inset:0 5px!important}
+@media(max-width:1099px){body main[id] .rail>.dots{inset:0 3.5px!important}}
 body main[id] .rail>:is(.thumb,.grip,.tip,.knob){left:calc(var(--p) + var(--edge,0px))!important}
 body main[id] .rail>.fill{width:calc(var(--p) + var(--edge,0px))!important}
 </style><style>
@@ -556,7 +557,7 @@ function drawFrameTicks(container,count){
  const ns='http://www.w3.org/2000/svg'
  const svg=document.createElementNS(ns,'svg')
  svg.setAttribute('aria-hidden','true')
- svg.style.cssText='display:block;width:100%;height:100%;overflow:hidden;fill:white'
+ svg.style.cssText='display:block;width:100%;height:100%;overflow:visible;fill:white'
  for(let i=0;i<count;i++){
   const dot=document.createElementNS(ns,'circle')
   dot.setAttribute('cx',100*i/(count-1)+'%')
@@ -576,6 +577,7 @@ function drawFrameTicks(container,count){
  container.tickObserver.observe(container)
  size()
 }
+
 
 
 function rail(x,y,w,dots=0){let a=el('div','rail',x,y-30);a.style.width=w+'px';el('div','base',null,null,a);const d=el('div','dots',null,null,a);d.innerHTML='<i></i>'.repeat(dots);el('div','fill',null,null,a);el('div','thumb',null,null,a);return a}
