@@ -270,6 +270,10 @@ body button.layer-choice{touch-action:pan-y pinch-zoom!important}
 .rail>.thumb{z-index:2;pointer-events:none}
 
 .rail>.dots>i{flex:none;margin-inline:-1.5px;opacity:1!important}
+
+body main[id] .rail>.dots{inset:0 14px!important}
+body main[id] .rail>:is(.thumb,.grip,.tip,.knob){left:calc(var(--p) + var(--edge,0px))!important}
+body main[id] .rail>.fill{width:calc(var(--p) + var(--edge,0px))!important}
 </style><style>
 .tabs button.v-panel{isolation:auto;z-index:auto}
 .tabs button.v-panel>.v-shape{z-index:-2}
@@ -533,13 +537,18 @@ function drag(n,start,move,finish=()=>{}){
  n.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;if(pending){let dx=Math.abs(pending.clientX-e.clientX),dy=Math.abs(pending.clientY-e.clientY);if(dy>6&&dy>dx*1.35){pending=null;pid=null;return}if(dx<4)return;start(pending);pending=null}move(e)})
  for(const type of ['pointerup','pointercancel','lostpointercapture'])n.addEventListener(type,e=>{if(pid!==e.pointerId)return;pid=null;if(pending){const began=pending;pending=null;if(e.type!=='pointerup')return;start(began)}finish(e)})
 }
-function rel(el,e){const b=el.getBoundingClientRect();return clamp((e.clientX-b.left)/b.width)}
+function pointerFraction(el,e){
+ const b=el.getBoundingClientRect()
+ const pad=el.classList.contains('rail')?14*b.width/el.offsetWidth:0
+ return (e.clientX-b.left-pad)/Math.max(1,b.width-2*pad)
+}
+function rel(el,e){return clamp(pointerFraction(el,e))}
 function slider(n,name,step,change,begin=()=>{},end=()=>{}){
  let value=0;n.tabIndex=0;n.setAttribute('role','slider');n.setAttribute('aria-label',name);n.setAttribute('aria-valuemin',0);n.setAttribute('aria-valuemax',100)
- function paint(p,text){value=clamp(p);n.style.setProperty('--p',value*100+'%');n.setAttribute('aria-valuenow',(100*value).toFixed(2));n.setAttribute('aria-valuetext',text||Math.round(100*value)+'%')}
+ function paint(p,text){value=clamp(p);n.style.setProperty('--p',value*100+'%');if(n.classList.contains('rail'))n.style.setProperty('--edge',(14-28*value)+'px');n.setAttribute('aria-valuenow',(100*value).toFixed(2));n.setAttribute('aria-valuetext',text||Math.round(100*value)+'%')}
  let offset=0
- const move=e=>change(clamp((e.clientX-n.getBoundingClientRect().left)/n.getBoundingClientRect().width-offset))
- drag(n,e=>{offset=e.target.closest(".grip")?rel(n,e)-value:0;begin();if(!offset)move(e)},move,e=>{if(e.type==='pointerup')move(e);end()})
+ const move=e=>change(clamp(pointerFraction(n,e)-offset))
+ drag(n,e=>{offset=e.target.closest(".grip")?pointerFraction(n,e)-value:0;begin();if(!offset)move(e)},move,e=>{if(e.type==='pointerup')move(e);end()})
  n.onkeydown=e=>{let stepSize=n.stepValue||step;let v=({ArrowLeft:value-stepSize,ArrowDown:value-stepSize,ArrowRight:value+stepSize,ArrowUp:value+stepSize,Home:0,End:1})[e.key];if(v===undefined)return;e.preventDefault();e.stopPropagation();begin();change(clamp(v));end()}
  if(n.matches('.rail,.card'))addGrip(n);paint(0);return paint
 }
@@ -609,7 +618,7 @@ const layers=M.layers.map((src,i)=>{const a=picture(src,hero,'','pos');a.style.c
 const names=['Voronoi','Cells','Mask','Relief','Pigment','Final'],notes=['Each dark spot marks the center of a Voronoi cell','Each cell gets its own ID so I can vary the color of each scale','White marks the raised centers and black marks the seams','The height map lifts each scale off the skin','I sampled each stripe at the center of the scale so the color stops at the edges','The ridges catch the light along Pico’s back']
 const say=caption(100,300,490),track=el('div','rail',110,518);track.style.width='595px';track.style.height='34px'
 track.innerHTML='<div style="width:100%;height:2px;background:#ffffff28;border-radius:4px"></div>'
-for(let i=0;i<6;i++)el('i','pos',null,13,track).style.cssText+=';left:'+i*20+'%;margin-left:-4px;width:8px;height:8px;background:#ccc;border-radius:50%'
+for(let i=0;i<6;i++)el('i','pos',null,13,track).style.cssText+=';left:calc('+i*20+'% + '+(14-28*i/5)+'px);margin-left:-4px;width:8px;height:8px;background:#ccc;border-radius:50%'
 const knob=el('i','pos',null,9,track);knob.style.cssText+=';left:var(--p);margin-left:-8px;width:16px;height:16px;background:white;border-radius:50%;box-shadow:0 1px 5px #0006;pointer-events:none'
 hero.classList.remove('interact')
 hero.style.pointerEvents='none'
@@ -635,7 +644,7 @@ function split(p){mode='drag';change(p*5);let total=0;aim(edges.map((_,j)=>{tota
 function select(i){mode='one';change(i);aim(edges.map((_,j)=>j<i?0:1))}
 function overview(){mode='all';current=-1;v=0;paint(0,'All layers');knob.hidden=false;buttons.forEach(b=>{b.setAttribute('aria-pressed','false');b.style.opacity=.86});say('All six layers','Drag the slider to compare or tap a dot');aim(edges.map((_,j)=>(j+1)/6))}
 track.tabIndex=0;track.setAttribute('role','slider');track.setAttribute('aria-label','Skin layer');track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','5')
-function paint(p,s){track.style.setProperty('--p',p*100+'%');track.setAttribute('aria-valuenow',Math.round(p*5));track.setAttribute('aria-valuetext',s)}
+function paint(p,s){track.style.setProperty('--p',p*100+'%');track.style.setProperty('--edge',(14-28*p)+'px');track.setAttribute('aria-valuenow',Math.round(p*5));track.setAttribute('aria-valuetext',s)}
 track.onkeydown=e=>{if(e.key==='Escape'){overview();return}let k=({ArrowLeft:current-1,ArrowDown:current-1,ArrowRight:current+1,ArrowUp:current+1,Home:0,End:5})[e.key];if(k!==undefined){e.preventDefault();select(clamp(k,0,5))}}
 {
  let x,moved,origin,pressed,startY,vertical,locked

@@ -270,6 +270,10 @@ body button.layer-choice{touch-action:pan-y pinch-zoom!important}
 .rail>.thumb{z-index:2;pointer-events:none}
 
 .rail>.dots>i{flex:none;margin-inline:-1.5px;opacity:1!important}
+
+body main[id] .rail>.dots{inset:0 14px!important}
+body main[id] .rail>:is(.thumb,.grip,.tip,.knob){left:calc(var(--p) + var(--edge,0px))!important}
+body main[id] .rail>.fill{width:calc(var(--p) + var(--edge,0px))!important}
 </style><style>
 .tabs button.v-panel{isolation:auto;z-index:auto}
 .tabs button.v-panel>.v-shape{z-index:-2}
@@ -533,13 +537,18 @@ function drag(n,start,move,finish=()=>{}){
  n.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;if(pending){let dx=Math.abs(pending.clientX-e.clientX),dy=Math.abs(pending.clientY-e.clientY);if(dy>6&&dy>dx*1.35){pending=null;pid=null;return}if(dx<4)return;start(pending);pending=null}move(e)})
  for(const type of ['pointerup','pointercancel','lostpointercapture'])n.addEventListener(type,e=>{if(pid!==e.pointerId)return;pid=null;if(pending){const began=pending;pending=null;if(e.type!=='pointerup')return;start(began)}finish(e)})
 }
-function rel(el,e){const b=el.getBoundingClientRect();return clamp((e.clientX-b.left)/b.width)}
+function pointerFraction(el,e){
+ const b=el.getBoundingClientRect()
+ const pad=el.classList.contains('rail')?14*b.width/el.offsetWidth:0
+ return (e.clientX-b.left-pad)/Math.max(1,b.width-2*pad)
+}
+function rel(el,e){return clamp(pointerFraction(el,e))}
 function slider(n,name,step,change,begin=()=>{},end=()=>{}){
  let value=0;n.tabIndex=0;n.setAttribute('role','slider');n.setAttribute('aria-label',name);n.setAttribute('aria-valuemin',0);n.setAttribute('aria-valuemax',100)
- function paint(p,text){value=clamp(p);n.style.setProperty('--p',value*100+'%');n.setAttribute('aria-valuenow',(100*value).toFixed(2));n.setAttribute('aria-valuetext',text||Math.round(100*value)+'%')}
+ function paint(p,text){value=clamp(p);n.style.setProperty('--p',value*100+'%');if(n.classList.contains('rail'))n.style.setProperty('--edge',(14-28*value)+'px');n.setAttribute('aria-valuenow',(100*value).toFixed(2));n.setAttribute('aria-valuetext',text||Math.round(100*value)+'%')}
  let offset=0
- const move=e=>change(clamp((e.clientX-n.getBoundingClientRect().left)/n.getBoundingClientRect().width-offset))
- drag(n,e=>{offset=e.target.closest(".grip")?rel(n,e)-value:0;begin();if(!offset)move(e)},move,e=>{if(e.type==='pointerup')move(e);end()})
+ const move=e=>change(clamp(pointerFraction(n,e)-offset))
+ drag(n,e=>{offset=e.target.closest(".grip")?pointerFraction(n,e)-value:0;begin();if(!offset)move(e)},move,e=>{if(e.type==='pointerup')move(e);end()})
  n.onkeydown=e=>{let stepSize=n.stepValue||step;let v=({ArrowLeft:value-stepSize,ArrowDown:value-stepSize,ArrowRight:value+stepSize,ArrowUp:value+stepSize,Home:0,End:1})[e.key];if(v===undefined)return;e.preventDefault();e.stopPropagation();begin();change(clamp(v));end()}
  if(n.matches('.rail,.card'))addGrip(n);paint(0);return paint
 }
